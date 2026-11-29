@@ -6,8 +6,10 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Query
 
 from . import service, store
-from .config import resort as get_resort
-from .config import resorts as all_resorts
+from pydantic import BaseModel
+
+from . import registry
+from .registry import RegistryError
 from .http import close
 from .units import convert
 
@@ -31,15 +33,16 @@ app = FastAPI(
 )
 
 
-def _resort_or_404(resort_id: str) -> dict:
-    r = get_resort(resort_id)
+async def _resort_or_404(resort_id: str) -> dict:
+    r = await registry.get(resort_id)
     if not r:
         raise HTTPException(404, f"Unknown resort '{resort_id}'. See GET /resorts.")
     return r
 
 
 def _summary(r: dict) -> dict:
-    return {k: r[k] for k in ("id", "name", "state", "lat", "lon", "timezone", "elevation_m")}
+    return {**{k: r[k] for k in ("id", "name", "state", "lat", "lon", "timezone", "elevation_m")},
+            "custom": bool(r.get("custom")), "onthesnow": r.get("sources", {}).get("onthesnow")}
 
 
 @app.get("/")
@@ -49,24 +52,24 @@ async def root():
         "docs": "/docs",
         "endpoints": ["/resorts", "/resorts/{id}/conditions", "/resorts/{id}/forecast",
                       "/resorts/{id}/score", "/resorts/{id}/history", "/compare"],
-        "resorts": list(all_resorts()),
+        "resorts": list(await registry.all_resorts()),
     }
 
 
 @app.get("/resorts")
 async def list_resorts(units: Units = "both"):
-    return convert([_summary(r) for r in all_resorts().values()], units)
+    return convert([_summary(r) for r in (await registry.all_resorts()).values()], units)
 
 
 @app.get("/resorts/{resort_id}/conditions")
 async def get_conditions(resort_id: str, units: Units = "both"):
-    r = _resort_or_404(resort_id)
+    r = await _resort_or_404(resort_id)
     return convert({"resort": _summary(r), "conditions": await service.conditions(resort_id)}, units)
 
 
 @app.get("/resorts/{resort_id}/forecast")
 async def get_forecast(resort_id: str, days: int = Query(7, ge=1, le=7), units: Units = "both"):
-    r = _resort_or_404(resort_id)
+    r = await _resort_or_404(resort_id)
     fc = await service.forecast(resort_id)
     fc = {**fc, "days": fc["days"][:days]}
     return convert({"resort": _summary(r), "forecast": fc}, units)
@@ -74,13 +77,13 @@ async def get_forecast(resort_id: str, days: int = Query(7, ge=1, le=7), units: 
 
 @app.get("/resorts/{resort_id}/score")
 async def get_score(resort_id: str, units: Units = "both"):
-    r = _resort_or_404(resort_id)
+    r = await _resort_or_404(resort_id)
     return convert({"resort": _summary(r), **await service.score(resort_id)}, units)
 
 
 @app.get("/resorts/{resort_id}/history")
 async def get_history(resort_id: str, limit: int = Query(50, ge=1, le=1000), units: Units = "both"):
-    _resort_or_404(resort_id)
+    await _resort_or_404(resort_id)
     return convert(store.history(resort_id, limit), units)
 
 
@@ -90,16 +93,18 @@ async def compare(
     on: date | None = Query(None, description="Rank by the score for this date instead of the week"),
     units: Units = "both",
 ):
-    resort_ids = [i.strip() for i in ids.split(",")] if ids else list(all_resorts())
+    resorts = await registry.all_resorts()
+    resort_ids = [i.strip() for i in ids.split(",")] if ids else list(resorts)
     for rid in resort_ids:
-        _resort_or_404(rid)
+        await _resort_or_404(rid)
     scores = await asyncio.gather(*(service.score(rid) for rid in resort_ids))
     rows = []
     for rid, s in zip(resort_ids, scores):
         row = {
             "resort_id": rid,
-            "name": get_resort(rid)["name"],
-            "state": get_resort(rid)["state"],
+            "name": resorts[rid]["name"],
+            "state": resorts[rid]["state"],
+            "custom": bool(resorts[rid].get("custom")),
             "local_date": s.get("local_date"),
             "starts_tomorrow": s.get("starts_tomorrow"),
             "today": {k: s["today"].get(k) for k in ("score", "label", "surface")},
@@ -121,3 +126,32 @@ async def compare(
     for i, row in enumerate(rows, 1):
         row["rank"] = i
     return convert({"ranked_by": f"day {on}" if on else "week", "resorts": rows}, units)
+
+
+# --- catalog: search and add resorts --------------------------------------
+
+class AddResort(BaseModel):
+    path: str  # OnTheSnow path from /catalog/search, e.g. "wyoming/jackson-hole"
+
+
+@app.get("/catalog/search")
+async def catalog_search(q: str = Query(..., min_length=2, max_length=60), limit: int = Query(10, ge=1, le=25)):
+    """North American resorts that can be added. `tracked_id` is set for ones already tracked."""
+    return {"results": await registry.search(q, limit), "max_added": registry.MAX_ADDED}
+
+
+@app.post("/resorts", status_code=201)
+async def add_resort(body: AddResort):
+    try:
+        r = await registry.add(body.path)
+    except RegistryError as e:
+        raise HTTPException(e.status, str(e)) from None
+    return _summary(r)
+
+
+@app.delete("/resorts/{resort_id}", status_code=204)
+async def remove_resort(resort_id: str):
+    try:
+        await registry.remove(resort_id)
+    except RegistryError as e:
+        raise HTTPException(e.status, str(e)) from None

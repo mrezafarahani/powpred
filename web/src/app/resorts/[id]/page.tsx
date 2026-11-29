@@ -19,12 +19,14 @@ import {
 } from "@/lib/format";
 import { Bar, ErrorCard, ScoreChip, levelClass } from "@/components/ui";
 import { Hero } from "@/components/hero";
+import { RemoveResort } from "@/components/add-resort";
 import { DayIcon, Layers, Lift, Snowflake, Thermo, Trail, Wind, dayKind } from "@/components/icons";
 
-const RESORTS = ["park-city", "vail", "northstar", "heavenly", "mammoth"];
+// Built-in resorts are prerendered; resorts added later render on demand.
+const BUILT_IN = ["park-city", "vail", "northstar", "heavenly", "mammoth"];
 
 export function generateStaticParams() {
-  return RESORTS.map((id) => ({ id }));
+  return BUILT_IN.map((id) => ({ id }));
 }
 
 const COMPONENT_LABELS: Record<string, [string, string]> = {
@@ -52,7 +54,7 @@ async function Detail({
   searchParams: PageProps<"/resorts/[id]">["searchParams"];
 }) {
   const { id } = await params;
-  if (!RESORTS.includes(id)) notFound();
+  if (!/^[a-z0-9-]{1,80}$/.test(id)) notFound();
   const units = parseUnits((await searchParams).units);
   let data;
   try {
@@ -68,6 +70,7 @@ async function Detail({
       </>
     );
   }
+  if (!data) notFound();
   const { resort, score, conditions: c, forecast } = data;
   const fcByDate = new Map(forecast.days.map((d) => [d.date, d]));
   const depthNote =
@@ -197,6 +200,7 @@ async function Detail({
             })}
           </div>
         </section>
+        {resort.custom && <RemoveResort id={resort.id} name={resort.name} units={units} />}
         <p className="note">
           Snow report updated{" "}
           {c.reported_at

@@ -107,3 +107,63 @@ async def fetch(path: str) -> dict:
     r = await client().get(f"{BASE_URL}/{path}/skireport")
     r.raise_for_status()
     return parse(r.text)
+
+
+# ---------------------------------------------------------------------------
+# Resort metadata, used when a resort is added from the catalog.
+
+_ROW_RE = re.compile(r"(?m)^([0-9a-f]+):(\{.*\})$")
+
+
+def _rows(payload: str) -> dict[str, dict]:
+    rows = {}
+    for key, body in _ROW_RE.findall(payload):
+        try:
+            rows[key] = json.loads(body)
+        except json.JSONDecodeError:
+            continue
+    return rows
+
+
+def parse_metadata(html: str, slug: str) -> dict:
+    """Name, coordinates, elevations and region of the resort on this page.
+    Raises ValueError when the page does not contain them."""
+    payload = _rsc_payload(html)
+    rows = _rows(payload)
+
+    def deref(v):
+        if isinstance(v, str) and v.startswith("$"):
+            return rows.get(v[1:])
+        return v
+
+    resort = next((r for r in rows.values()
+                   if r.get("slug") == slug and r.get("latitude") is not None and r.get("longitude") is not None), None)
+    if not resort:
+        raise ValueError("resort details not found on page")
+    region = deref(resort.get("region")) or {}
+
+    # Elevations: "weatherInfo" has base/mid/summit in metres; "elevation" has base/summit.
+    weather = next((r for r in rows.values() if {"base", "mid", "summit", "weatherItems"} <= r.keys()), None)
+    elev = next((r for r in rows.values() if {"base", "summit", "verticalDrop"} <= r.keys()), None)
+    base = (weather or {}).get("base") or (elev or {}).get("base")
+    summit = (weather or {}).get("summit") or (elev or {}).get("summit")
+    mid = (weather or {}).get("mid")
+    if not base or not summit:
+        raise ValueError("elevations not found on page")
+    base, summit = round(float(base)), round(float(summit))
+    mid = round(float(mid)) if mid else round((base + summit) / 2)
+
+    return {
+        "name": resort.get("title") or slug.replace("-", " ").title(),
+        "lat": round(float(resort["latitude"]), 4),
+        "lon": round(float(resort["longitude"]), 4),
+        "elevation_m": {"base": base, "mid": mid, "summit": summit},
+        "state": region.get("state") or region.get("title") or "",
+        "country_code": region.get("country_code") or "",
+    }
+
+
+async def lookup(path: str) -> dict:
+    r = await client().get(f"{BASE_URL}/{path}/skireport")
+    r.raise_for_status()
+    return parse_metadata(r.text, path.split("/")[-1])

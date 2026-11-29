@@ -1,0 +1,2336 @@
+[
+ {
+  "path": "alaska/alyeska-resort",
+  "name": "Alyeska Resort",
+  "region": "Alaska",
+  "country": "US"
+ },
+ {
+  "path": "alaska/eaglecrest-ski-area",
+  "name": "Eaglecrest Ski Area",
+  "region": "Alaska",
+  "country": "US"
+ },
+ {
+  "path": "alaska/hilltop-ski-area",
+  "name": "Hilltop Ski Area",
+  "region": "Alaska",
+  "country": "US"
+ },
+ {
+  "path": "alberta/banff-sunshine",
+  "name": "Banff Sunshine",
+  "region": "Alberta",
+  "country": "CA"
+ },
+ {
+  "path": "alberta/castle-mountain",
+  "name": "Castle Mountain",
+  "region": "Alberta",
+  "country": "CA"
+ },
+ {
+  "path": "alberta/lake-louise",
+  "name": "Lake Louise",
+  "region": "Alberta",
+  "country": "CA"
+ },
+ {
+  "path": "alberta/marmot-basin",
+  "name": "Marmot Basin",
+  "region": "Alberta",
+  "country": "CA"
+ },
+ {
+  "path": "alberta/nakiska-ski-area",
+  "name": "Nakiska Ski Area",
+  "region": "Alberta",
+  "country": "CA"
+ },
+ {
+  "path": "alberta/ski-banff-norquay",
+  "name": "Ski Banff Norquay",
+  "region": "Alberta",
+  "country": "CA"
+ },
+ {
+  "path": "alberta/winsport",
+  "name": "Winsport",
+  "region": "Alberta",
+  "country": "CA"
+ },
+ {
+  "path": "arizona/arizona-snowbowl",
+  "name": "Arizona Snowbowl",
+  "region": "Arizona",
+  "country": "US"
+ },
+ {
+  "path": "arizona/sunrise-park-resort",
+  "name": "Sunrise Park Resort",
+  "region": "Arizona",
+  "country": "US"
+ },
+ {
+  "path": "british-columbia/apex-mountain",
+  "name": "Apex Mountain",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/big-white",
+  "name": "Big White",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/cypress-mountain",
+  "name": "Cypress Mountain",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/fernie-alpine",
+  "name": "Fernie Alpine",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/grouse-mountain",
+  "name": "Grouse Mountain",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/hemlock-valley-resort",
+  "name": "Hemlock Valley Resort",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/hudson-bay-mountain",
+  "name": "Hudson Bay Mountain",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/kicking-horse",
+  "name": "Kicking Horse",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/kimberley",
+  "name": "Kimberley",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/manning-park-resort",
+  "name": "Manning Park Resort",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/mount-baldy-ski-corporation",
+  "name": "Mount Baldy Ski Corporation",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/mount-seymour",
+  "name": "Mount Seymour",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/mount-timothy-recreation-resort",
+  "name": "Mount Timothy Recreation Resort",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/mt-washington-alpine-resort",
+  "name": "Mt Washington Alpine Resort",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/panorama-mountain",
+  "name": "Panorama Mountain",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/powder-king",
+  "name": "Powder King",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/red-resort",
+  "name": "Red Resort",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/revelstoke-mountain",
+  "name": "Revelstoke Mountain",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/silver-star",
+  "name": "Silver Star",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/sun-peaks",
+  "name": "Sun Peaks",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/whistler-blackcomb",
+  "name": "Whistler Blackcomb",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "british-columbia/whitewater",
+  "name": "Whitewater",
+  "region": "British Columbia",
+  "country": "CA"
+ },
+ {
+  "path": "california/badger-pass",
+  "name": "Badger Pass",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/bear-mountain",
+  "name": "Bear Mountain",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/bear-valley",
+  "name": "Bear Valley",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/boreal",
+  "name": "Boreal",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/dodge-ridge",
+  "name": "Dodge Ridge",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/donner-ski-ranch",
+  "name": "Donner Ski Ranch",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/heavenly-mountain-resort",
+  "name": "Heavenly Mountain Resort",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/homewood-mountain-resort",
+  "name": "Homewood Mountain Resort",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/june-mountain",
+  "name": "June Mountain",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/kirkwood",
+  "name": "Kirkwood",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/mammoth-mountain-ski-area",
+  "name": "Mammoth Mountain Ski Area",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/mount-shasta-board-ski-park",
+  "name": "Mount Shasta Board Ski Park",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/mountain-high",
+  "name": "Mountain High",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/mt-baldy",
+  "name": "Mt Baldy",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/northstar-california",
+  "name": "Northstar California",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/palisades-tahoe",
+  "name": "Palisades Tahoe",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/sierra-at-tahoe",
+  "name": "Sierra at Tahoe",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/ski-china-peak",
+  "name": "Ski China Peak",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/snow-summit",
+  "name": "Snow Summit",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/snow-valley",
+  "name": "Snow Valley",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/soda-springs",
+  "name": "Soda Springs",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/sugar-bowl-resort",
+  "name": "Sugar Bowl Resort",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "california/tahoe-donner",
+  "name": "Tahoe Donner",
+  "region": "California",
+  "country": "US"
+ },
+ {
+  "path": "colorado/arapahoe-basin-ski-area",
+  "name": "Arapahoe Basin Ski Area",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/aspen-snowmass",
+  "name": "Aspen Snowmass",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/beaver-creek",
+  "name": "Beaver Creek",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/breckenridge",
+  "name": "Breckenridge",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/copper-mountain-resort",
+  "name": "Copper Mountain Resort",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/crested-butte-mountain-resort",
+  "name": "Crested Butte Mountain Resort",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/durango-mountain-resort",
+  "name": "Durango Mountain Resort",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/echo-mountain",
+  "name": "Echo Mountain",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/eldora-mountain-resort",
+  "name": "Eldora Mountain Resort",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/howelsen-hill",
+  "name": "Howelsen Hill",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/keystone",
+  "name": "Keystone",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/loveland",
+  "name": "Loveland",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/monarch-mountain",
+  "name": "Monarch Mountain",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/powderhorn",
+  "name": "Powderhorn",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/silverton-mountain",
+  "name": "Silverton Mountain",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/ski-cooper",
+  "name": "Ski Cooper",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/ski-granby-ranch",
+  "name": "Ski Granby Ranch",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/steamboat",
+  "name": "Steamboat",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/sunlight-mountain-resort",
+  "name": "Sunlight Mountain Resort",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/telluride",
+  "name": "Telluride",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/vail",
+  "name": "Vail",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/winter-park-resort",
+  "name": "Winter Park Resort",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "colorado/wolf-creek-ski-area",
+  "name": "Wolf Creek Ski Area",
+  "region": "Colorado",
+  "country": "US"
+ },
+ {
+  "path": "connecticut/mohawk-mountain",
+  "name": "Mohawk Mountain",
+  "region": "Connecticut",
+  "country": "US"
+ },
+ {
+  "path": "connecticut/mount-southington-ski-area",
+  "name": "Mount Southington Ski Area",
+  "region": "Connecticut",
+  "country": "US"
+ },
+ {
+  "path": "connecticut/powder-ridge-park",
+  "name": "Powder Ridge Park",
+  "region": "Connecticut",
+  "country": "US"
+ },
+ {
+  "path": "connecticut/ski-sundown",
+  "name": "Ski Sundown",
+  "region": "Connecticut",
+  "country": "US"
+ },
+ {
+  "path": "connecticut/woodbury-ski-area",
+  "name": "Woodbury Ski Area",
+  "region": "Connecticut",
+  "country": "US"
+ },
+ {
+  "path": "idaho/bogus-basin",
+  "name": "Bogus Basin",
+  "region": "Idaho",
+  "country": "US"
+ },
+ {
+  "path": "idaho/brundage-mountain-resort",
+  "name": "Brundage Mountain Resort",
+  "region": "Idaho",
+  "country": "US"
+ },
+ {
+  "path": "idaho/kelly-canyon-ski-area",
+  "name": "Kelly Canyon Ski Area",
+  "region": "Idaho",
+  "country": "US"
+ },
+ {
+  "path": "idaho/lookout-pass-ski-area",
+  "name": "Lookout Pass Ski Area",
+  "region": "Idaho",
+  "country": "US"
+ },
+ {
+  "path": "idaho/magic-mountain-ski-area",
+  "name": "Magic Mountain Ski Area",
+  "region": "Idaho",
+  "country": "US"
+ },
+ {
+  "path": "idaho/pebble-creek-ski-area",
+  "name": "Pebble Creek Ski Area",
+  "region": "Idaho",
+  "country": "US"
+ },
+ {
+  "path": "idaho/pomerelle-mountain-resort",
+  "name": "Pomerelle Mountain Resort",
+  "region": "Idaho",
+  "country": "US"
+ },
+ {
+  "path": "idaho/schweitzer",
+  "name": "Schweitzer",
+  "region": "Idaho",
+  "country": "US"
+ },
+ {
+  "path": "idaho/silver-mountain",
+  "name": "Silver Mountain",
+  "region": "Idaho",
+  "country": "US"
+ },
+ {
+  "path": "idaho/soldier-mountain-ski-area",
+  "name": "Soldier Mountain Ski Area",
+  "region": "Idaho",
+  "country": "US"
+ },
+ {
+  "path": "idaho/sun-valley",
+  "name": "Sun Valley",
+  "region": "Idaho",
+  "country": "US"
+ },
+ {
+  "path": "idaho/tamarack-resort",
+  "name": "Tamarack Resort",
+  "region": "Idaho",
+  "country": "US"
+ },
+ {
+  "path": "illinois/chestnut-mountain-resort",
+  "name": "Chestnut Mountain Resort",
+  "region": "Illinois",
+  "country": "US"
+ },
+ {
+  "path": "illinois/four-lakes",
+  "name": "Four Lakes",
+  "region": "Illinois",
+  "country": "US"
+ },
+ {
+  "path": "illinois/ski-snowstar-winter-sports-park",
+  "name": "Ski Snowstar Winter Sports Park",
+  "region": "Illinois",
+  "country": "US"
+ },
+ {
+  "path": "illinois/villa-olivia",
+  "name": "Villa Olivia",
+  "region": "Illinois",
+  "country": "US"
+ },
+ {
+  "path": "indiana/paoli-peaks",
+  "name": "Paoli Peaks",
+  "region": "Indiana",
+  "country": "US"
+ },
+ {
+  "path": "indiana/perfect-north-slopes",
+  "name": "Perfect North Slopes",
+  "region": "Indiana",
+  "country": "US"
+ },
+ {
+  "path": "iowa/crescent-hill-at-hitchcock",
+  "name": "Crescent Hill at Hitchcock",
+  "region": "Iowa",
+  "country": "US"
+ },
+ {
+  "path": "iowa/seven-oaks",
+  "name": "Seven Oaks",
+  "region": "Iowa",
+  "country": "US"
+ },
+ {
+  "path": "iowa/sundown-mountain",
+  "name": "Sundown Mountain",
+  "region": "Iowa",
+  "country": "US"
+ },
+ {
+  "path": "maine/big-squaw-mountain-ski-resort",
+  "name": "Big Squaw Mountain Ski Resort",
+  "region": "Maine",
+  "country": "US"
+ },
+ {
+  "path": "maine/black-mountain-of-maine",
+  "name": "Black Mountain of Maine",
+  "region": "Maine",
+  "country": "US"
+ },
+ {
+  "path": "maine/camden-snow-bowl",
+  "name": "Camden Snow Bowl",
+  "region": "Maine",
+  "country": "US"
+ },
+ {
+  "path": "maine/lost-valley",
+  "name": "Lost Valley",
+  "region": "Maine",
+  "country": "US"
+ },
+ {
+  "path": "maine/mt-abram-ski-resort",
+  "name": "Mt Abram Ski Resort",
+  "region": "Maine",
+  "country": "US"
+ },
+ {
+  "path": "maine/mt-jefferson",
+  "name": "Mt Jefferson",
+  "region": "Maine",
+  "country": "US"
+ },
+ {
+  "path": "maine/new-hermon-mountain",
+  "name": "New Hermon Mountain",
+  "region": "Maine",
+  "country": "US"
+ },
+ {
+  "path": "maine/pleasant-mountain",
+  "name": "Pleasant Mountain",
+  "region": "Maine",
+  "country": "US"
+ },
+ {
+  "path": "maine/saddleback-inc",
+  "name": "Saddleback Inc",
+  "region": "Maine",
+  "country": "US"
+ },
+ {
+  "path": "maine/sugarloaf",
+  "name": "Sugarloaf",
+  "region": "Maine",
+  "country": "US"
+ },
+ {
+  "path": "maine/sunday-river",
+  "name": "Sunday River",
+  "region": "Maine",
+  "country": "US"
+ },
+ {
+  "path": "maryland/wisp",
+  "name": "Wisp",
+  "region": "Maryland",
+  "country": "US"
+ },
+ {
+  "path": "massachusetts/berkshire-east",
+  "name": "Berkshire East",
+  "region": "Massachusetts",
+  "country": "US"
+ },
+ {
+  "path": "massachusetts/blandford-ski-area",
+  "name": "Blandford Ski Area",
+  "region": "Massachusetts",
+  "country": "US"
+ },
+ {
+  "path": "massachusetts/blue-hills-ski-area",
+  "name": "Blue Hills Ski Area",
+  "region": "Massachusetts",
+  "country": "US"
+ },
+ {
+  "path": "massachusetts/bousquet-ski-area",
+  "name": "Bousquet Ski Area",
+  "region": "Massachusetts",
+  "country": "US"
+ },
+ {
+  "path": "massachusetts/bradford-ski-area",
+  "name": "Bradford Ski Area",
+  "region": "Massachusetts",
+  "country": "US"
+ },
+ {
+  "path": "massachusetts/jiminy-peak",
+  "name": "Jiminy Peak",
+  "region": "Massachusetts",
+  "country": "US"
+ },
+ {
+  "path": "massachusetts/nashoba-valley",
+  "name": "Nashoba Valley",
+  "region": "Massachusetts",
+  "country": "US"
+ },
+ {
+  "path": "massachusetts/otis-ridge-ski-area",
+  "name": "Otis Ridge Ski Area",
+  "region": "Massachusetts",
+  "country": "US"
+ },
+ {
+  "path": "massachusetts/ski-butternut",
+  "name": "Ski Butternut",
+  "region": "Massachusetts",
+  "country": "US"
+ },
+ {
+  "path": "massachusetts/ski-ward",
+  "name": "Ski Ward",
+  "region": "Massachusetts",
+  "country": "US"
+ },
+ {
+  "path": "massachusetts/wachusett-mountain-ski-area",
+  "name": "Wachusett Mountain Ski Area",
+  "region": "Massachusetts",
+  "country": "US"
+ },
+ {
+  "path": "michigan/alpine-valley-ski-area",
+  "name": "Alpine Valley Ski Area",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/apple-mountain",
+  "name": "Apple Mountain",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/big-powderhorn-mountain",
+  "name": "Big Powderhorn Mountain",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/bittersweet-ski-area",
+  "name": "Bittersweet Ski Area",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/boyne-highlands",
+  "name": "Boyne Highlands",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/boyne-mountain-resort",
+  "name": "Boyne Mountain Resort",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/caberfae-peaks-ski-golf-resort",
+  "name": "Caberfae Peaks Ski Golf Resort",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/cannonsburg",
+  "name": "Cannonsburg",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/crystal-mountain",
+  "name": "Crystal Mountain",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/marquette-mountain",
+  "name": "Marquette Mountain",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/mont-ripley",
+  "name": "Mont Ripley",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/mount-bohemia",
+  "name": "Mount Bohemia",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/mount-brighton",
+  "name": "Mount Brighton",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/mount-holiday-ski-area",
+  "name": "Mount Holiday Ski Area",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/mount-holly",
+  "name": "Mount Holly",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/mulligans-hollow-ski-bowl",
+  "name": "Mulligans Hollow Ski Bowl",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/norway-mountain",
+  "name": "Norway Mountain",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/nubs-nob-ski-area",
+  "name": "Nubs Nob Ski Area",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/pine-knob-ski-resort",
+  "name": "Pine Knob Ski Resort",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/pine-mountain",
+  "name": "Pine Mountain",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/porkies",
+  "name": "Porkies",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/shanty-creek",
+  "name": "Shanty Creek",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/ski-brule",
+  "name": "Ski Brule",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/snow-snake-mountain-ski-area",
+  "name": "Snow Snake Mountain Ski Area",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/snowriver-mountain-resort",
+  "name": "Snowriver Mountain Resort",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/swiss-valley",
+  "name": "Swiss Valley",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/the-homestead",
+  "name": "The Homestead",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/timber-ridge",
+  "name": "Timber Ridge",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "michigan/treetops-resort",
+  "name": "Treetops Resort",
+  "region": "Michigan",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/afton-alps",
+  "name": "Afton Alps",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/andes-tower-hills-ski-area",
+  "name": "Andes Tower Hills Ski Area",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/buck-hill",
+  "name": "Buck Hill",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/buena-vista-ski-area",
+  "name": "Buena Vista Ski Area",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/coffee-mill-ski-snowboard-resort",
+  "name": "Coffee Mill Ski Snowboard Resort",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/elm-creek",
+  "name": "Elm Creek",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/giants-ridge-resort",
+  "name": "Giants Ridge Resort",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/hyland-ski-snowboard-area",
+  "name": "Hyland Ski Snowboard Area",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/lutsen-mountains",
+  "name": "Lutsen Mountains",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/mount-kato-ski-area",
+  "name": "Mount Kato Ski Area",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/powder-ridge-ski-area",
+  "name": "Powder Ridge Ski Area",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/spirit-mountain",
+  "name": "Spirit Mountain",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/welch-village",
+  "name": "Welch Village",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "minnesota/wild-mountain-ski-snowboard-area",
+  "name": "Wild Mountain Ski Snowboard Area",
+  "region": "Minnesota",
+  "country": "US"
+ },
+ {
+  "path": "missouri/hidden-valley-ski-area",
+  "name": "Hidden Valley Ski Area",
+  "region": "Missouri",
+  "country": "US"
+ },
+ {
+  "path": "missouri/snow-creek",
+  "name": "Snow Creek",
+  "region": "Missouri",
+  "country": "US"
+ },
+ {
+  "path": "montana/big-sky-resort",
+  "name": "Big Sky Resort",
+  "region": "Montana",
+  "country": "US"
+ },
+ {
+  "path": "montana/blacktail-mountain-ski-area",
+  "name": "Blacktail Mountain Ski Area",
+  "region": "Montana",
+  "country": "US"
+ },
+ {
+  "path": "montana/bridger-bowl",
+  "name": "Bridger Bowl",
+  "region": "Montana",
+  "country": "US"
+ },
+ {
+  "path": "montana/discovery-ski-area",
+  "name": "Discovery Ski Area",
+  "region": "Montana",
+  "country": "US"
+ },
+ {
+  "path": "montana/great-divide",
+  "name": "Great Divide",
+  "region": "Montana",
+  "country": "US"
+ },
+ {
+  "path": "montana/lost-trail-powder-mtn",
+  "name": "Lost Trail Powder Mtn",
+  "region": "Montana",
+  "country": "US"
+ },
+ {
+  "path": "montana/maverick-mountain",
+  "name": "Maverick Mountain",
+  "region": "Montana",
+  "country": "US"
+ },
+ {
+  "path": "montana/montana-snowbowl",
+  "name": "Montana Snowbowl",
+  "region": "Montana",
+  "country": "US"
+ },
+ {
+  "path": "montana/red-lodge-mountain",
+  "name": "Red Lodge Mountain",
+  "region": "Montana",
+  "country": "US"
+ },
+ {
+  "path": "montana/showdown-ski-area",
+  "name": "Showdown Ski Area",
+  "region": "Montana",
+  "country": "US"
+ },
+ {
+  "path": "montana/teton-pass-ski-area",
+  "name": "Teton Pass Ski Area",
+  "region": "Montana",
+  "country": "US"
+ },
+ {
+  "path": "montana/whitefish-mountain-resort",
+  "name": "Whitefish Mountain Resort",
+  "region": "Montana",
+  "country": "US"
+ },
+ {
+  "path": "nevada/diamond-peak",
+  "name": "Diamond Peak",
+  "region": "Nevada",
+  "country": "US"
+ },
+ {
+  "path": "nevada/elko-snobowl",
+  "name": "Elko Snobowl",
+  "region": "Nevada",
+  "country": "US"
+ },
+ {
+  "path": "nevada/lee-canyon",
+  "name": "Lee Canyon",
+  "region": "Nevada",
+  "country": "US"
+ },
+ {
+  "path": "nevada/mt-rose-ski-tahoe",
+  "name": "Mt Rose Ski Tahoe",
+  "region": "Nevada",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/attitash",
+  "name": "Attitash",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/black-mountain",
+  "name": "Black Mountain",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/bretton-woods",
+  "name": "Bretton Woods",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/cannon-mountain",
+  "name": "Cannon Mountain",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/cranmore-mountain-resort",
+  "name": "Cranmore Mountain Resort",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/crotched-mountain",
+  "name": "Crotched Mountain",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/dartmouth-skiway",
+  "name": "Dartmouth Skiway",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/gunstock",
+  "name": "Gunstock",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/king-pine",
+  "name": "King Pine",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/loon-mountain",
+  "name": "Loon Mountain",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/mount-sunapee",
+  "name": "Mount Sunapee",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/pats-peak",
+  "name": "Pats Peak",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/ragged-mountain-resort",
+  "name": "Ragged Mountain Resort",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/tenney-mountain",
+  "name": "Tenney Mountain",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/waterville-valley",
+  "name": "Waterville Valley",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/whaleback-mountain",
+  "name": "Whaleback Mountain",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-hampshire/wildcat-mountain",
+  "name": "Wildcat Mountain",
+  "region": "New Hampshire",
+  "country": "US"
+ },
+ {
+  "path": "new-jersey/campgaw-mountain",
+  "name": "Campgaw Mountain",
+  "region": "New Jersey",
+  "country": "US"
+ },
+ {
+  "path": "new-jersey/mountain-creek-resort",
+  "name": "Mountain Creek Resort",
+  "region": "New Jersey",
+  "country": "US"
+ },
+ {
+  "path": "new-mexico/angel-fire-resort",
+  "name": "Angel Fire Resort",
+  "region": "New Mexico",
+  "country": "US"
+ },
+ {
+  "path": "new-mexico/enchanted-forest-cross-countryski-area",
+  "name": "Enchanted Forest Cross Countryski Area",
+  "region": "New Mexico",
+  "country": "US"
+ },
+ {
+  "path": "new-mexico/pajarito-mountain-ski-area",
+  "name": "Pajarito Mountain Ski Area",
+  "region": "New Mexico",
+  "country": "US"
+ },
+ {
+  "path": "new-mexico/red-river",
+  "name": "Red River",
+  "region": "New Mexico",
+  "country": "US"
+ },
+ {
+  "path": "new-mexico/sandia-peak",
+  "name": "Sandia Peak",
+  "region": "New Mexico",
+  "country": "US"
+ },
+ {
+  "path": "new-mexico/sipapu-ski-and-summer-resort",
+  "name": "Sipapu Ski and Summer Resort",
+  "region": "New Mexico",
+  "country": "US"
+ },
+ {
+  "path": "new-mexico/ski-apache",
+  "name": "Ski Apache",
+  "region": "New Mexico",
+  "country": "US"
+ },
+ {
+  "path": "new-mexico/ski-santa-fe",
+  "name": "Ski Santa Fe",
+  "region": "New Mexico",
+  "country": "US"
+ },
+ {
+  "path": "new-mexico/taos-ski-valley",
+  "name": "Taos Ski Valley",
+  "region": "New Mexico",
+  "country": "US"
+ },
+ {
+  "path": "new-york/belleayre",
+  "name": "Belleayre",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/brantling-ski-slopes",
+  "name": "Brantling Ski Slopes",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/bristol-mountain",
+  "name": "Bristol Mountain",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/buffalo-ski-club-ski-area",
+  "name": "Buffalo Ski Club Ski Area",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/catamount-ski-ride-area",
+  "name": "Catamount Ski Ride Area",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/dry-hill-ski-area",
+  "name": "Dry Hill Ski Area",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/gore-mountain",
+  "name": "Gore Mountain",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/greek-peak",
+  "name": "Greek Peak",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/holiday-mountain",
+  "name": "Holiday Mountain",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/holiday-valley",
+  "name": "Holiday Valley",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/holimont-ski-area",
+  "name": "Holimont Ski Area",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/hunt-hollow-ski-club",
+  "name": "Hunt Hollow Ski Club",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/hunter-mountain",
+  "name": "Hunter Mountain",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/kissing-bridge",
+  "name": "Kissing Bridge",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/labrador-mt",
+  "name": "Labrador Mt",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/maple-ski-ridge",
+  "name": "Maple Ski Ridge",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/mccauley-mountain-ski-center",
+  "name": "Mccauley Mountain Ski Center",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/mount-peter-ski-area",
+  "name": "Mount Peter Ski Area",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/oak-mountain",
+  "name": "Oak Mountain",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/peekn-peak",
+  "name": "Peekn Peak",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/plattekill-mountain",
+  "name": "Plattekill Mountain",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/royal-mountain-ski-area",
+  "name": "Royal Mountain Ski Area",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/snow-ridge",
+  "name": "Snow Ridge",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/song-mountain",
+  "name": "Song Mountain",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/swain",
+  "name": "Swain",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/thunder-ridge",
+  "name": "Thunder Ridge",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/titus-mountain",
+  "name": "Titus Mountain",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/toggenburg-mountain",
+  "name": "Toggenburg Mountain",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/west-mountain",
+  "name": "West Mountain",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/whiteface-mountain-resort",
+  "name": "Whiteface Mountain Resort",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/willard-mountain",
+  "name": "Willard Mountain",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/windham-mountain",
+  "name": "Windham Mountain",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "new-york/woods-valley-ski-area",
+  "name": "Woods Valley Ski Area",
+  "region": "New York",
+  "country": "US"
+ },
+ {
+  "path": "north-carolina/appalachian-ski-mtn",
+  "name": "Appalachian Ski Mtn",
+  "region": "North Carolina",
+  "country": "US"
+ },
+ {
+  "path": "north-carolina/cataloochee-ski-area",
+  "name": "Cataloochee Ski Area",
+  "region": "North Carolina",
+  "country": "US"
+ },
+ {
+  "path": "north-carolina/sapphire-valley",
+  "name": "Sapphire Valley",
+  "region": "North Carolina",
+  "country": "US"
+ },
+ {
+  "path": "north-carolina/ski-beech-mountain-resort",
+  "name": "Ski Beech Mountain Resort",
+  "region": "North Carolina",
+  "country": "US"
+ },
+ {
+  "path": "north-carolina/sugar-mountain-resort",
+  "name": "Sugar Mountain Resort",
+  "region": "North Carolina",
+  "country": "US"
+ },
+ {
+  "path": "north-carolina/wolf-ridge-ski-resort",
+  "name": "Wolf Ridge Ski Resort",
+  "region": "North Carolina",
+  "country": "US"
+ },
+ {
+  "path": "ohio/alpine-valley",
+  "name": "Alpine Valley",
+  "region": "Ohio",
+  "country": "US"
+ },
+ {
+  "path": "ohio/boston-mills",
+  "name": "Boston Mills",
+  "region": "Ohio",
+  "country": "US"
+ },
+ {
+  "path": "ohio/brandywine",
+  "name": "Brandywine",
+  "region": "Ohio",
+  "country": "US"
+ },
+ {
+  "path": "ohio/mad-river-mountain",
+  "name": "Mad River Mountain",
+  "region": "Ohio",
+  "country": "US"
+ },
+ {
+  "path": "ohio/snow-trails",
+  "name": "Snow Trails",
+  "region": "Ohio",
+  "country": "US"
+ },
+ {
+  "path": "ontario/antoine-mountain",
+  "name": "Antoine Mountain",
+  "region": "Ontario",
+  "country": "CA"
+ },
+ {
+  "path": "ontario/blue-mountain",
+  "name": "Blue Mountain",
+  "region": "Ontario",
+  "country": "CA"
+ },
+ {
+  "path": "ontario/calabogie-peaks",
+  "name": "Calabogie Peaks",
+  "region": "Ontario",
+  "country": "CA"
+ },
+ {
+  "path": "ontario/glen-eden",
+  "name": "Glen Eden",
+  "region": "Ontario",
+  "country": "CA"
+ },
+ {
+  "path": "ontario/hidden-valley",
+  "name": "Hidden Valley",
+  "region": "Ontario",
+  "country": "CA"
+ },
+ {
+  "path": "ontario/horseshoe-resort",
+  "name": "Horseshoe Resort",
+  "region": "Ontario",
+  "country": "CA"
+ },
+ {
+  "path": "ontario/loch-lomond",
+  "name": "Loch Lomond",
+  "region": "Ontario",
+  "country": "CA"
+ },
+ {
+  "path": "ontario/mt-pakenham",
+  "name": "Mt Pakenham",
+  "region": "Ontario",
+  "country": "CA"
+ },
+ {
+  "path": "ontario/mt-st-louis-moonstone",
+  "name": "Mt St Louis Moonstone",
+  "region": "Ontario",
+  "country": "CA"
+ },
+ {
+  "path": "ontario/searchmont-resort",
+  "name": "Searchmont Resort",
+  "region": "Ontario",
+  "country": "CA"
+ },
+ {
+  "path": "oregon/anthony-lakes-mountain-resort",
+  "name": "Anthony Lakes Mountain Resort",
+  "region": "Oregon",
+  "country": "US"
+ },
+ {
+  "path": "oregon/cooper-spur",
+  "name": "Cooper Spur",
+  "region": "Oregon",
+  "country": "US"
+ },
+ {
+  "path": "oregon/hoodoo-ski-area",
+  "name": "Hoodoo Ski Area",
+  "region": "Oregon",
+  "country": "US"
+ },
+ {
+  "path": "oregon/mount-ashland",
+  "name": "Mount Ashland",
+  "region": "Oregon",
+  "country": "US"
+ },
+ {
+  "path": "oregon/mt-bachelor",
+  "name": "Mt Bachelor",
+  "region": "Oregon",
+  "country": "US"
+ },
+ {
+  "path": "oregon/mt-hood-meadows",
+  "name": "Mt Hood Meadows",
+  "region": "Oregon",
+  "country": "US"
+ },
+ {
+  "path": "oregon/mt-hood-ski-bowl",
+  "name": "Mt Hood Ski Bowl",
+  "region": "Oregon",
+  "country": "US"
+ },
+ {
+  "path": "oregon/spout-springs",
+  "name": "Spout Springs",
+  "region": "Oregon",
+  "country": "US"
+ },
+ {
+  "path": "oregon/timberline-lodge",
+  "name": "Timberline Lodge",
+  "region": "Oregon",
+  "country": "US"
+ },
+ {
+  "path": "oregon/willamette-pass",
+  "name": "Willamette Pass",
+  "region": "Oregon",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/bear-creek-mountain-resort",
+  "name": "Bear Creek Mountain Resort",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/big-bear",
+  "name": "Big Bear",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/big-boulder",
+  "name": "Big Boulder",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/blue-knob",
+  "name": "Blue Knob",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/blue-mountain-ski-area",
+  "name": "Blue Mountain Ski Area",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/camelback-mountain-resort",
+  "name": "Camelback Mountain Resort",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/elk-mountain-ski-resort",
+  "name": "Elk Mountain Ski Resort",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/hidden-valley-resort",
+  "name": "Hidden Valley Resort",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/jack-frost",
+  "name": "Jack Frost",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/liberty",
+  "name": "Liberty",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/montage-mountain",
+  "name": "Montage Mountain",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/mount-pleasant-of-edinboro",
+  "name": "Mount Pleasant of Edinboro",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/roundtop-mountain-resort",
+  "name": "Roundtop Mountain Resort",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/seven-springs",
+  "name": "Seven Springs",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/shawnee-mountain-ski-area",
+  "name": "Shawnee Mountain Ski Area",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/ski-sawmill",
+  "name": "Ski Sawmill",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/spring-mountain-ski-area",
+  "name": "Spring Mountain Ski Area",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/tussey-mountain",
+  "name": "Tussey Mountain",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "pennsylvania/whitetail-resort",
+  "name": "Whitetail Resort",
+  "region": "Pennsylvania",
+  "country": "US"
+ },
+ {
+  "path": "quebec/camp-fortune",
+  "name": "Camp Fortune",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/le-massif",
+  "name": "Le Massif",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/massif-du-sud",
+  "name": "Massif Du Sud",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/mont-blanc",
+  "name": "Mont Blanc",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/mont-cascades",
+  "name": "Mont Cascades",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/mont-orford",
+  "name": "Mont Orford",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/mont-saint-sauveur",
+  "name": "Mont Saint Sauveur",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/mont-sainte-anne",
+  "name": "Mont Sainte Anne",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/mont-ste-marie",
+  "name": "Mont Ste Marie",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/mont-sutton",
+  "name": "Mont Sutton",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/owls-head",
+  "name": "Owls Head",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/ski-bromont",
+  "name": "Ski Bromont",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/stoneham",
+  "name": "Stoneham",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/tremblant",
+  "name": "Tremblant",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "quebec/vorlage",
+  "name": "Vorlage",
+  "region": "Quebec",
+  "country": "CA"
+ },
+ {
+  "path": "rhode-island/yawgoo-valley",
+  "name": "Yawgoo Valley",
+  "region": "Rhode Island",
+  "country": "US"
+ },
+ {
+  "path": "south-dakota/terry-peak-ski-area",
+  "name": "Terry Peak Ski Area",
+  "region": "South Dakota",
+  "country": "US"
+ },
+ {
+  "path": "tennessee/ober-gatlinburg-ski-resort",
+  "name": "Ober Gatlinburg Ski Resort",
+  "region": "Tennessee",
+  "country": "US"
+ },
+ {
+  "path": "utah/alta-ski-area",
+  "name": "Alta Ski Area",
+  "region": "Utah",
+  "country": "US"
+ },
+ {
+  "path": "utah/beaver-mountain",
+  "name": "Beaver Mountain",
+  "region": "Utah",
+  "country": "US"
+ },
+ {
+  "path": "utah/brian-head-resort",
+  "name": "Brian Head Resort",
+  "region": "Utah",
+  "country": "US"
+ },
+ {
+  "path": "utah/brighton-resort",
+  "name": "Brighton Resort",
+  "region": "Utah",
+  "country": "US"
+ },
+ {
+  "path": "utah/deer-valley-resort",
+  "name": "Deer Valley Resort",
+  "region": "Utah",
+  "country": "US"
+ },
+ {
+  "path": "utah/eagle-point",
+  "name": "Eagle Point",
+  "region": "Utah",
+  "country": "US"
+ },
+ {
+  "path": "utah/park-city-mountain-resort",
+  "name": "Park City Mountain Resort",
+  "region": "Utah",
+  "country": "US"
+ },
+ {
+  "path": "utah/powder-mountain",
+  "name": "Powder Mountain",
+  "region": "Utah",
+  "country": "US"
+ },
+ {
+  "path": "utah/snowbasin",
+  "name": "Snowbasin",
+  "region": "Utah",
+  "country": "US"
+ },
+ {
+  "path": "utah/snowbird",
+  "name": "Snowbird",
+  "region": "Utah",
+  "country": "US"
+ },
+ {
+  "path": "utah/solitude-mountain-resort",
+  "name": "Solitude Mountain Resort",
+  "region": "Utah",
+  "country": "US"
+ },
+ {
+  "path": "utah/sundance",
+  "name": "Sundance",
+  "region": "Utah",
+  "country": "US"
+ },
+ {
+  "path": "utah/wolf-creek",
+  "name": "Wolf Creek",
+  "region": "Utah",
+  "country": "US"
+ },
+ {
+  "path": "vermont/bolton-valley",
+  "name": "Bolton Valley",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/bromley-mountain",
+  "name": "Bromley Mountain",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/burke-mountain",
+  "name": "Burke Mountain",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/jay-peak",
+  "name": "Jay Peak",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/killington-resort",
+  "name": "Killington Resort",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/mad-river-glen",
+  "name": "Mad River Glen",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/magic-mountain",
+  "name": "Magic Mountain",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/mount-snow",
+  "name": "Mount Snow",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/okemo-mountain-resort",
+  "name": "Okemo Mountain Resort",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/pico-mountain-at-killington",
+  "name": "Pico Mountain at Killington",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/smugglers-notch-resort",
+  "name": "Smugglers Notch Resort",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/stowe-mountain-resort",
+  "name": "Stowe Mountain Resort",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/stratton-mountain",
+  "name": "Stratton Mountain",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/sugarbush",
+  "name": "Sugarbush",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "vermont/suicide-six",
+  "name": "Suicide Six",
+  "region": "Vermont",
+  "country": "US"
+ },
+ {
+  "path": "virginia/bryce-resort",
+  "name": "Bryce Resort",
+  "region": "Virginia",
+  "country": "US"
+ },
+ {
+  "path": "virginia/massanutten",
+  "name": "Massanutten",
+  "region": "Virginia",
+  "country": "US"
+ },
+ {
+  "path": "virginia/the-homestead-ski-area",
+  "name": "The Homestead Ski Area",
+  "region": "Virginia",
+  "country": "US"
+ },
+ {
+  "path": "virginia/wintergreen-resort",
+  "name": "Wintergreen Resort",
+  "region": "Virginia",
+  "country": "US"
+ },
+ {
+  "path": "washington/49-degrees-north",
+  "name": "49 Degrees North",
+  "region": "Washington",
+  "country": "US"
+ },
+ {
+  "path": "washington/alpental",
+  "name": "Alpental",
+  "region": "Washington",
+  "country": "US"
+ },
+ {
+  "path": "washington/bluewood",
+  "name": "Bluewood",
+  "region": "Washington",
+  "country": "US"
+ },
+ {
+  "path": "washington/crystal-mountain-wa",
+  "name": "Crystal Mountain Wa",
+  "region": "Washington",
+  "country": "US"
+ },
+ {
+  "path": "washington/mission-ridge",
+  "name": "Mission Ridge",
+  "region": "Washington",
+  "country": "US"
+ },
+ {
+  "path": "washington/mt-baker",
+  "name": "Mt Baker",
+  "region": "Washington",
+  "country": "US"
+ },
+ {
+  "path": "washington/mt-spokane-ski-and-snowboard-park",
+  "name": "Mt Spokane Ski and Snowboard Park",
+  "region": "Washington",
+  "country": "US"
+ },
+ {
+  "path": "washington/stevens-pass-resort",
+  "name": "Stevens Pass Resort",
+  "region": "Washington",
+  "country": "US"
+ },
+ {
+  "path": "washington/the-summit-at-snoqualmie",
+  "name": "The Summit at Snoqualmie",
+  "region": "Washington",
+  "country": "US"
+ },
+ {
+  "path": "washington/white-pass",
+  "name": "White Pass",
+  "region": "Washington",
+  "country": "US"
+ },
+ {
+  "path": "west-virginia/canaan-valley-resort",
+  "name": "Canaan Valley Resort",
+  "region": "West Virginia",
+  "country": "US"
+ },
+ {
+  "path": "west-virginia/snowshoe-mountain-resort",
+  "name": "Snowshoe Mountain Resort",
+  "region": "West Virginia",
+  "country": "US"
+ },
+ {
+  "path": "west-virginia/timberline-four-seasons",
+  "name": "Timberline Four Seasons",
+  "region": "West Virginia",
+  "country": "US"
+ },
+ {
+  "path": "west-virginia/winterplace-ski-resort",
+  "name": "Winterplace Ski Resort",
+  "region": "West Virginia",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/alpine-valley-resort",
+  "name": "Alpine Valley Resort",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/bruce-mound",
+  "name": "Bruce Mound",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/cascade-mountain",
+  "name": "Cascade Mountain",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/christie-mountain",
+  "name": "Christie Mountain",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/christmas-mountain",
+  "name": "Christmas Mountain",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/devils-head",
+  "name": "Devils Head",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/grand-geneva",
+  "name": "Grand Geneva",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/granite-peak-ski-area",
+  "name": "Granite Peak Ski Area",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/little-switzerland",
+  "name": "Little Switzerland",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/mount-la-crosse",
+  "name": "Mount La Crosse",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/nordic-mountain",
+  "name": "Nordic Mountain",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/sunburst",
+  "name": "Sunburst",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/trollhaugen",
+  "name": "Trollhaugen",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/tyrol-basin",
+  "name": "Tyrol Basin",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/whitecap-mountain",
+  "name": "Whitecap Mountain",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wisconsin/wilmot-mountain",
+  "name": "Wilmot Mountain",
+  "region": "Wisconsin",
+  "country": "US"
+ },
+ {
+  "path": "wyoming/grand-targhee-resort",
+  "name": "Grand Targhee Resort",
+  "region": "Wyoming",
+  "country": "US"
+ },
+ {
+  "path": "wyoming/hogadon",
+  "name": "Hogadon",
+  "region": "Wyoming",
+  "country": "US"
+ },
+ {
+  "path": "wyoming/jackson-hole",
+  "name": "Jackson Hole",
+  "region": "Wyoming",
+  "country": "US"
+ },
+ {
+  "path": "wyoming/meadowlark-ski-lodge",
+  "name": "Meadowlark Ski Lodge",
+  "region": "Wyoming",
+  "country": "US"
+ },
+ {
+  "path": "wyoming/sleeping-giant-ski-resort",
+  "name": "Sleeping Giant Ski Resort",
+  "region": "Wyoming",
+  "country": "US"
+ },
+ {
+  "path": "wyoming/snow-king-resort",
+  "name": "Snow King Resort",
+  "region": "Wyoming",
+  "country": "US"
+ },
+ {
+  "path": "wyoming/snowy-range-ski-recreation-area",
+  "name": "Snowy Range Ski Recreation Area",
+  "region": "Wyoming",
+  "country": "US"
+ },
+ {
+  "path": "wyoming/white-pine-ski-area",
+  "name": "White Pine Ski Area",
+  "region": "Wyoming",
+  "country": "US"
+ }
+]

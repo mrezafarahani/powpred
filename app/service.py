@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from . import conditions as cond_mod
 from . import forecast as fc_mod
 from . import scoring, snowmodel, store
-from .config import resort as get_resort
+from .registry import get as get_resort
 from .config import scoring as scoring_cfg
 from .http import cached
 from .sources import mtnpowder, nws, onthesnow, openmeteo, snotel
@@ -34,7 +34,7 @@ async def _safe(name: str, coro, errors: dict):
 
 
 async def conditions(resort_id: str) -> dict:
-    r = get_resort(resort_id)
+    r = await get_resort(resort_id)
     src = r["sources"]
     errors: dict[str, str] = {}
 
@@ -70,7 +70,7 @@ async def conditions(resort_id: str) -> dict:
 
 
 async def forecast(resort_id: str) -> dict:
-    r = get_resort(resort_id)
+    r = await get_resort(resort_id)
     ski_hours = tuple(scoring_cfg()["ski_hours"])
     errors: dict[str, str] = {}
 

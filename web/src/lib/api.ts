@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 
 // The API is only called from the server; its address never reaches the browser.
 const API_URL = (process.env.POWPRED_API_URL ?? "https://powpred.vercel.app").replace(/\/$/, "");
@@ -38,6 +38,7 @@ export type CompareRow = {
   resort_id: string;
   name: string;
   state?: string;
+  custom?: boolean;
   rank: number;
   local_date: string;
   starts_tomorrow: boolean;
@@ -57,6 +58,8 @@ export type Resort = {
   lon: number;
   timezone: string;
   elevation_m: { base: number; mid: number; summit: number };
+  custom?: boolean;
+  onthesnow?: string | null;
 };
 
 export type Conditions = {
@@ -156,24 +159,70 @@ const DEGRADED_LIFE = { stale: 60, revalidate: 120, expire: 600 };
 
 export async function getCompare(): Promise<Compare> {
   "use cache";
+  cacheTag("compare");
   const data = await get<Compare>("/compare?units=metric");
   cacheLife(data.resorts.some((r) => r.days.length === 0) ? DEGRADED_LIFE : LIFE);
   return data;
 }
 
+/** Detail data for one resort, or null when the API doesn't know the id. */
 export async function getResortDetail(id: string) {
   "use cache";
+  cacheTag(`resort-${id}`);
   const q = "units=metric";
   const enc = encodeURIComponent(id);
-  const [score, conditions, forecast] = await Promise.all([
-    get<{ resort: Resort } & Score>(`/resorts/${enc}/score?${q}`),
-    get<{ resort: Resort; conditions: Conditions }>(`/resorts/${enc}/conditions?${q}`),
-    get<{ resort: Resort; forecast: Forecast }>(`/resorts/${enc}/forecast?${q}`),
-  ]);
+  const paths = [`/resorts/${enc}/score?${q}`, `/resorts/${enc}/conditions?${q}`, `/resorts/${enc}/forecast?${q}`];
+  const responses = await Promise.all(paths.map((p) => fetch(`${API_URL}${p}`, { headers: { Accept: "application/json" } })));
+  if (responses.some((r) => r.status === 404)) {
+    cacheLife(DEGRADED_LIFE);
+    return null;
+  }
+  const bad = responses.findIndex((r) => !r.ok);
+  if (bad >= 0) throw new ApiError(responses[bad].status, `API ${paths[bad]} returned ${responses[bad].status}`);
+  const [score, conditions, forecast] = (await Promise.all(responses.map((r) => r.json()))) as [
+    { resort: Resort } & Score,
+    { resort: Resort; conditions: Conditions },
+    { resort: Resort; forecast: Forecast },
+  ];
   const degraded =
     Object.keys(conditions.conditions.source_errors ?? {}).length > 0 ||
     Object.keys(forecast.forecast.source_errors ?? {}).length > 0 ||
     forecast.forecast.days.length === 0;
   cacheLife(degraded ? DEGRADED_LIFE : LIFE);
   return { resort: score.resort, score, conditions: conditions.conditions, forecast: forecast.forecast };
+}
+
+// --- catalog: search, add and remove resorts ------------------------------
+
+export type CatalogHit = { path: string; name: string; region: string; country: string; tracked_id: string | null };
+
+export async function searchCatalog(q: string): Promise<CatalogHit[]> {
+  const res = await fetch(`${API_URL}/catalog/search?q=${encodeURIComponent(q)}&limit=8`);
+  if (!res.ok) return [];
+  return (await res.json()).results as CatalogHit[];
+}
+
+async function detail(res: Response): Promise<string> {
+  try {
+    return (await res.json()).detail ?? `Request failed (${res.status})`;
+  } catch {
+    return `Request failed (${res.status})`;
+  }
+}
+
+export async function addResort(path: string): Promise<{ id: string; name: string } | { error: string }> {
+  const res = await fetch(`${API_URL}/resorts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path }),
+  });
+  if (!res.ok) return { error: await detail(res) };
+  const r = await res.json();
+  return { id: r.id, name: r.name };
+}
+
+export async function removeResort(id: string): Promise<{ ok: true } | { error: string }> {
+  const res = await fetch(`${API_URL}/resorts/${encodeURIComponent(id)}`, { method: "DELETE" });
+  if (!res.ok) return { error: await detail(res) };
+  return { ok: true };
 }

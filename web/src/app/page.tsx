@@ -5,6 +5,7 @@ import { dayName, depth, monthDay, parseUnits, signed, snow, temp, type Units } 
 import { ErrorCard, Legend, levelClass } from "@/components/ui";
 import { Hero } from "@/components/hero";
 import { DayIcon, Layers, Snowflake, dayKind } from "@/components/icons";
+import { AddResort } from "@/components/add-resort";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -89,6 +90,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
           Score 50+ is skiable. Week score = 40% best day + 40% average + 20% share of days scoring 70+. Hover a day
           for details, or open a resort for the day-by-day breakdown.
         </p>
+        <AddResort units={units} />
       </main>
     </>
   );
@@ -105,6 +107,7 @@ function ResortCard({ r, units, localDate }: { r: CompareRow; units: Units; loca
           <div className="rc-sub">
             {r.state}
             {r.confidence < 0.8 ? " · fewer data sources" : ""}
+            {r.custom && <span className="badge">Added</span>}
           </div>
         </div>
         <div className="week">

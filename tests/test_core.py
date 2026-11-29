@@ -236,3 +236,70 @@ def test_window_starts_tomorrow_after_ski_hours():
     assert evening["days"][0]["date"] == "2026-12-02" and evening["starts_tomorrow"]
     assert evening["recent"][-1]["date"] == "2026-12-01"  # today still feeds the chain
     assert len(morning["days"]) == len(evening["days"]) == 7
+
+
+# --- catalog: search, metadata, add/remove rules ---
+
+def test_onthesnow_metadata_from_page():
+    m = onthesnow.parse_metadata((FIX / "onthesnow_park_city.html").read_text(), "park-city-mountain-resort")
+    assert m["name"] == "Park City" and m["state"] == "UT"
+    assert m["elevation_m"] == {"base": 2073, "mid": 2658, "summit": 3055}
+    assert abs(m["lat"] - 40.654) < 0.01 and abs(m["lon"] + 111.509) < 0.01
+
+
+def _with_store(tmp_path, monkeypatch):
+    from app import kv, registry
+    monkeypatch.setattr(kv, "FILE_PATH", tmp_path / "custom.json")
+    monkeypatch.delenv("KV_REST_API_URL", raising=False)
+    monkeypatch.delenv("UPSTASH_REDIS_REST_URL", raising=False)
+    registry._invalidate()
+    return registry
+
+
+def test_catalog_search_marks_tracked(tmp_path, monkeypatch):
+    import asyncio
+    registry = _with_store(tmp_path, monkeypatch)
+    hits = asyncio.run(registry.search("mammoth"))
+    assert hits[0]["tracked_id"] == "mammoth"
+    assert asyncio.run(registry.search("jackson wyoming"))[0]["path"] == "wyoming/jackson-hole"
+
+
+def test_add_rejects_unknown_and_tracked_and_builtin_removal(tmp_path, monkeypatch):
+    import asyncio
+    import pytest
+    registry = _with_store(tmp_path, monkeypatch)
+    with pytest.raises(registry.RegistryError) as e:
+        asyncio.run(registry.add("../../etc/passwd"))
+    assert e.value.status == 404
+    with pytest.raises(registry.RegistryError) as e:
+        asyncio.run(registry.add("california/mammoth-mountain-ski-area"))
+    assert e.value.status == 409
+    with pytest.raises(registry.RegistryError) as e:
+        asyncio.run(registry.remove("vail"))
+    assert e.value.status == 403
+
+
+def test_add_and_remove_with_stubbed_lookups(tmp_path, monkeypatch):
+    import asyncio
+    registry = _with_store(tmp_path, monkeypatch)
+
+    async def fake_lookup(path):
+        return {"name": "Jackson Hole", "lat": 43.59, "lon": -110.83,
+                "elevation_m": {"base": 1924, "mid": 2560, "summit": 3185}, "state": "WY", "country_code": "USA"}
+
+    async def fake_tz(lat, lon):
+        return "America/Denver"
+
+    async def fake_snotel(state, lat, lon):
+        return "689:WY:SNTL"
+
+    monkeypatch.setattr(registry.onthesnow, "lookup", fake_lookup)
+    monkeypatch.setattr(registry, "_timezone", fake_tz)
+    monkeypatch.setattr(registry, "_nearest_snotel", fake_snotel)
+
+    r = asyncio.run(registry.add("wyoming/jackson-hole"))
+    assert r["id"] == "jackson-hole" and r["sources"] == {"onthesnow": "wyoming/jackson-hole", "nws": True, "snotel": "689:WY:SNTL"}
+    assert asyncio.run(registry.get("jackson-hole"))["timezone"] == "America/Denver"
+    assert asyncio.run(registry.search("jackson"))[0]["tracked_id"] == "jackson-hole"
+    asyncio.run(registry.remove("jackson-hole"))
+    assert asyncio.run(registry.get("jackson-hole")) is None

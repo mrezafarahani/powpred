@@ -135,3 +135,19 @@ On Vercel the filesystem is read-only except `/tmp`, so the snapshot history
 (`/history`, and the after-hours lift count fallback) only lasts as long as a
 function instance. Point `SNAPSHOT_DB` at persistent storage, or move the store
 to a hosted database, to keep it.
+
+## Adding resorts
+
+`config/catalog.json` lists 389 North American resorts from OnTheSnow's
+sitemap (rebuild it with `.venv/bin/python scripts/build_catalog.py`).
+
+| Endpoint | Does |
+|---|---|
+| `GET /catalog/search?q=jackson` | Catalog matches; `tracked_id` is set when a resort is already tracked |
+| `POST /resorts` `{"path": "wyoming/jackson-hole"}` | Adds a resort: name, coordinates and base/mid/summit elevations from its OnTheSnow page, time zone from Open-Meteo, the nearest SNOTEL station within 15 km, and NWS for US resorts |
+| `DELETE /resorts/{id}` | Removes an added resort (built-in ones can't be removed) |
+
+At most 20 resorts can be added. Added resorts are stored in Upstash Redis
+(Vercel Marketplace; `KV_REST_API_URL` / `KV_REST_API_TOKEN`). Locally, without
+those variables, they go to `data/custom_resorts.json`. On Vercel without
+Upstash, adding is refused because function files don't persist.
