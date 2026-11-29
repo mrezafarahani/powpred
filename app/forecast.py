@@ -52,8 +52,10 @@ def daily_metrics(times: list[str], s: dict, day: date, ski_hours: tuple[int, in
     win_start = day0 - timedelta(days=1) + timedelta(hours=end_h)
     win_idx = [hi.get(win_start + timedelta(hours=h)) for h in range(24)]
 
+    night_idx = [hi.get(win_start + timedelta(hours=h)) for h in range(24 - end_h + start_h)]
     temps_ski = _values(s["temperature_2m"], ski_idx)
     temps_day = _values(s["temperature_2m"], day_idx)
+    temps_night = _values(s["temperature_2m"], night_idx)
     if not temps_ski or not temps_day:
         return None
 
@@ -84,6 +86,8 @@ def daily_metrics(times: list[str], s: dict, day: date, ski_hours: tuple[int, in
         "temp_mean_c": round(mean(temps_ski), 1),
         "temp_min_c": round(min(temps_day), 1),
         "temp_max_c": round(max(temps_day), 1),
+        # low between the end of ski hours the day before and the start of ski hours
+        "overnight_min_c": round(min(temps_night), 1) if temps_night else None,
         "wind_gust_max_kmh": round(max(gusts), 0) if gusts else None,
         "wind_max_kmh": round(max(winds), 0) if winds else None,
         "cloud_cover_pct": round(mean(clouds), 0) if clouds else None,

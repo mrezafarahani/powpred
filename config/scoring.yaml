@@ -13,20 +13,16 @@ today:
 
 day:
   weights:
-    new_snow: 0.30
-    snowpack: 0.25
-    temperature: 0.15
-    rain: 0.15
-    wind: 0.10
-    visibility: 0.05
+    surface: 0.40       # carried snow surface score from the day-by-day model
+    snowpack: 0.25      # projected base depth + open terrain
+    wind: 0.15
+    visibility: 0.10
+    temperature: 0.10   # comfort only; melt/refreeze effects are in `surface`
 
 curves:
   base_depth_cm: [[20, 0], [150, 100]]
   # 72h fresh snow, with the last 24h counted twice
   fresh_snow_cm: [[0, 0], [40, 100]]
-  # new snow for a forecast day (avg of mid + summit). No new snow still
-  # skis fine on groomers, so it does not score 0.
-  new_snow_cm: [[0, 40], [5, 60], [15, 85], [25, 100]]
   # mean temperature at mid-mountain during ski hours
   temperature_c: [[-25, 10], [-18, 50], [-12, 100], [-2, 100], [2, 60], [6, 25], [10, 0]]
   rain_mm: [[0, 100], [1, 80], [3, 50], [5, 20], [10, 0]]
@@ -34,16 +30,34 @@ curves:
   wind_gust_kmh: [[30, 100], [50, 70], [70, 30], [90, 0]]
   cloud_cover_pct: [[0, 100], [100, 40]]
 
-snow_quality:
-  rain_penalty_per_mm: 8      # rain at mid-mountain in the last 72h
-  rain_penalty_max: 60
-  freeze_thaw_penalty: 35     # max > +1C then min < -3C, with no new snow >= 5cm after
-  freeze_thaw_warm_c: 1
-  freeze_thaw_cold_c: -3
-  freeze_thaw_reset_cm: 5
 
-# snow added to the projected base for forecast days (fresh snow settles)
-settle_factor: 0.3
+# Day-by-day snow surface model (app/snowmodel.py). Each day starts from the
+# previous day's surface score and base, then applies that day's weather.
+# Temperatures are at mid-mountain.
+snow_model:
+  start_surface: 60            # surface score 3 days ago, before the chain starts
+  baseline: 60                 # packed / groomed
+  decay_above_baseline: 0.5    # fresh snow tracked out: 50% of the boost lost per day
+  recover_below_baseline: 0.5  # nightly grooming repairs ice/crust: 50% per day
+  fresh_snow_points_per_cm: 3
+  fresh_snow_max_points: 40
+  snow_covers_crust_cm: 10     # this much new snow fully covers a refrozen crust
+  snow_day_cm: 1               # a day "snows" at or above this
+  warm_c: 1                    # high above this = melting
+  refreeze_c: -2               # overnight low below this after a melt day = refreeze
+  refreeze_base_points: 5
+  refreeze_points_per_deg: 4   # per degree the melt day was above warm_c
+  refreeze_max_points: 30
+  refreeze_floor: 25           # repeated refreezes hold the surface here, not lower
+  no_refreeze_points: 10       # melt day and the night stays at or above 0C
+  slush_points_per_deg: 3      # today's high above warm_c
+  slush_max_points: 20
+  slush_floor: 30
+  rain_points_per_mm: 8
+  rain_max_points: 50
+  settle_factor: 0.3           # share of new snow that adds to the base
+  melt_cm_per_deg: 0.3         # base melt per degree of mean ski-hours temp above 0
+  rain_melt_cm_per_mm: 0.1
 
 caps:
   heavy_rain_mm: 5            # rain at mid > this -> score capped

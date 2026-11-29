@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApiError, getResortDetail, type DayScore, type ForecastDay } from "@/lib/api";
-import { depth, elevation, localizeText, monthDay, parseUnits, pct, rain, snow, temp, weekday, wind, type Units } from "@/lib/format";
+import { depth, elevation, localizeText, monthDay, parseUnits, pct, rain, signed, signedSnow, snow, temp, weekday, wind, type Units } from "@/lib/format";
 import { Bar, ErrorCard, ScoreChip, UnitToggle, levelClass } from "@/components/ui";
 
 const RESORTS = ["park-city", "vail", "northstar", "heavenly", "mammoth"];
@@ -16,7 +16,7 @@ const COMPONENT_LABELS: Record<string, [string, string]> = {
   runs_open: ["Runs open", "25%"],
   lifts_open: ["Lifts open", "15%"],
   fresh_snow: ["Fresh snow (72h)", "15%"],
-  snow_quality: ["Snow quality", "10%"],
+  snow_quality: ["Snow surface", "10%"],
   weather: ["Today's weather", "10%"],
 };
 
@@ -148,18 +148,24 @@ async function Detail({
       </section>
 
       <section className="card" aria-labelledby="forecast">
-        <h2 id="forecast">Next 7 days</h2>
+        <h2 id="forecast">Next 7 days, one day at a time</h2>
+        <p className="muted small" style={{ marginTop: 0 }}>
+          Each day starts from the snow surface the day before. Overnight snow adds points; a day above freezing
+          followed by a cold night refreezes the snow and takes points away; grooming and skier traffic move the
+          surface back toward packed powder.
+        </p>
         <div className="fc-wrap">
           <table className="fc">
             <thead>
               <tr>
                 <th>Day</th>
                 <th>Score</th>
+                <th>Snow surface</th>
                 <th>New snow</th>
-                <th>Temp (mid)</th>
-                <th>Rain (mid)</th>
+                <th>High · overnight low</th>
+                <th>Base</th>
                 <th>Summit gusts</th>
-                <th>Why</th>
+                <th>What changed</th>
               </tr>
             </thead>
             <tbody>
@@ -177,8 +183,9 @@ async function Detail({
           </table>
         </div>
         <p className="muted small" style={{ marginBottom: 0 }}>
-          New snow counts what falls from 4 pm the day before to 4 pm that day, averaged over mid-mountain and summit.
-          The range shows the spread between weather models.
+          Temperatures and the snow surface are at mid-mountain. New snow counts what falls from 4 pm the day before
+          to 4 pm that day (mid and summit average); hover it for the spread between weather models. The base adds
+          30% of new snow as it settles and loses some to melt and rain.
         </p>
       </section>
 
@@ -205,6 +212,7 @@ function ForecastRow({
   const mid = fc?.bands.mid;
   const summit = fc?.bands.summit;
   const range = mid?.new_snow_range_cm;
+  const why = [...day.adjustments.map((a) => `${signed(a.points)} ${a.reason}`), ...day.caps.map((c) => `Capped: ${c}`)];
   return (
     <tr>
       <td>
@@ -212,22 +220,49 @@ function ForecastRow({
       </td>
       <td>
         <ScoreChip score={day.score} label={day.label} />
+        {day.score_change !== null && (
+          <div className="muted small num" title="Change from the day before">
+            {day.score_change > 0 ? "▲" : day.score_change < 0 ? "▼" : "•"} {signed(day.score_change)}
+          </div>
+        )}
       </td>
       <td>
-        <div className="snowbar" title={range ? `Models: ${snow(range[0], units)} – ${snow(range[1], units)} at mid` : undefined}>
+        <div>{day.surface}</div>
+        <div className="muted small num">
+          {day.surface_score}/100 ({signed(day.surface_change)})
+        </div>
+      </td>
+      <td>
+        <div className="snowbar" title={range ? `Models at mid: ${snow(range[0], units)} – ${snow(range[1], units)}` : undefined}>
           <Bar value={day.new_snow_cm ?? 0} max={maxSnow} />
           <span className="num">{snow(day.new_snow_cm, units)}</span>
         </div>
+        {day.rain_mm >= 0.5 && <div className="muted small">Rain {rain(day.rain_mm, units)}</div>}
       </td>
       <td className="num">
-        {temp(mid?.temp_mean_c, units)}{" "}
-        <span className="muted small">
-          ({temp(mid?.temp_min_c, units)} / {temp(mid?.temp_max_c, units)})
-        </span>
+        {temp(day.high_c, units)}
+        {day.melts && <span className="tag" title="Above freezing: snow softens">melt</span>} ·{" "}
+        {temp(day.overnight_low_c, units)}
+        {day.refreezes && <span className="tag" title="Hard freeze after a melt day">refreeze</span>}
       </td>
-      <td className="num">{rain(mid?.rain_mm, units)}</td>
+      <td className="num">
+        {depth(day.base_cm, units)}
+        {day.base_change_cm ? (
+          <div className="muted small">{signedSnow(day.base_change_cm, units)}</div>
+        ) : null}
+      </td>
       <td className="num">{wind(summit?.wind_gust_max_kmh ?? mid?.wind_gust_max_kmh, units)}</td>
-      <td className="caps">{day.caps.length ? localizeText(day.caps.join("; "), units) : day.score === null ? "" : "—"}</td>
+      <td className="caps">
+        {why.length ? (
+          <ul className="why">
+            {why.map((w) => (
+              <li key={w}>{localizeText(w, units)}</li>
+            ))}
+          </ul>
+        ) : (
+          "No change"
+        )}
+      </td>
     </tr>
   );
 }

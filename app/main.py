@@ -13,6 +13,9 @@ from .units import convert
 
 Units = Literal["metric", "imperial", "both"]
 
+DAY_SUMMARY = ("date", "score", "label", "score_change", "new_snow_cm", "base_cm", "surface",
+               "surface_score", "high_c", "overnight_low_c", "snows", "melts", "refreezes")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -98,12 +101,13 @@ async def compare(
             "name": get_resort(rid)["name"],
             "today": {k: s["today"].get(k) for k in ("score", "label")},
             "week": s["week"],
-            "days": [{k: d.get(k) for k in ("date", "score", "label", "new_snow_cm")} for d in s["days"]],
+            "base_cm": s["days"][0].get("base_cm") if s["days"] else None,
+            "days": [{k: d.get(k) for k in DAY_SUMMARY} for d in s["days"]],
             "confidence": s["confidence"],
         }
         if on:
             day = next((d for d in s["days"] if d["date"] == on.isoformat()), None)
-            row["on"] = {k: day.get(k) for k in ("date", "score", "label", "new_snow_cm")} if day else None
+            row["on"] = {k: day.get(k) for k in DAY_SUMMARY} if day else None
         rows.append(row)
 
     def key(row):

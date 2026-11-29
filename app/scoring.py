@@ -1,6 +1,7 @@
 """Scoring. Every weight and threshold comes from config/scoring.yaml."""
 from datetime import date
 
+from . import snowmodel
 from .config import scoring as cfg
 
 
@@ -63,14 +64,10 @@ def is_closed(cond: dict, day: date) -> bool:
 
 
 def forecast_new_snow(day: dict) -> float | None:
-    """Model consensus (avg of mid and summit), blended with the NWS forecast
-    when available."""
-    vals = [day["bands"][b]["new_snow_cm"] for b in ("mid", "summit") if b in day["bands"]]
-    if not vals:
+    """Model consensus (avg of mid and summit), blended with the NWS forecast."""
+    if not any(b in day.get("bands", {}) for b in ("mid", "summit")):
         return None
-    om = sum(vals) / len(vals)
-    nws = day.get("nws_new_snow_cm")
-    return round(0.75 * om + 0.25 * nws, 1) if nws is not None else round(om, 1)
+    return snowmodel.day_new_snow(day)
 
 
 def weather_components(day: dict) -> dict:
@@ -105,64 +102,41 @@ def apply_caps(score: float, day: dict, base_depth_cm: float | None) -> tuple[fl
     return score, reasons
 
 
-def day_score(day: dict, cond: dict, cumulative_snow_cm: float) -> dict:
+def day_score(day: dict, cond: dict, state: dict) -> dict:
+    """Score one day. `state` is that day's step of the snow model
+    (app/snowmodel.py): carried surface score, projected base, and why it changed."""
     d = date.fromisoformat(day["date"])
-    new_snow = forecast_new_snow(day)
+    snow_info = {k: state.get(k) for k in (
+        "surface", "surface_score", "surface_change", "adjustments", "base_cm", "base_change_cm",
+        "new_snow_cm", "rain_mm", "high_c", "overnight_low_c", "snows", "melts", "refreezes")}
     if is_closed(cond, d):
-        return {"date": day["date"], "score": None, "label": "Closed",
-                "new_snow_cm": new_snow, "components": {}, "caps": []}
+        return {"date": day["date"], "score": None, "label": "Closed", **snow_info,
+                "components": {}, "caps": []}
 
-    base = cond.get("scoring_depth_cm")
-    projected_base = base + cfg()["settle_factor"] * cumulative_snow_cm if base is not None else None
-    depth_s = curve(projected_base, "base_depth_cm")
+    base = state.get("base_cm")
+    depth_s = curve(base, "base_depth_cm")
     terrain = _terrain_pct(cond)
     snowpack = weighted({"d": depth_s, "t": terrain}, {"d": 0.5, "t": 0.5})
 
-    comps = {"new_snow": curve(new_snow, "new_snow_cm"), "snowpack": snowpack, **weather_components(day)}
+    comps = {"surface": state.get("surface_score"), "snowpack": snowpack, **weather_components(day)}
     raw = weighted(comps, cfg()["day"]["weights"])
     if raw is None:
-        return {"date": day["date"], "score": None, "label": "No data",
-                "new_snow_cm": new_snow, "components": comps, "caps": []}
-    score, caps = apply_caps(raw, day, projected_base)
+        return {"date": day["date"], "score": None, "label": "No data", **snow_info,
+                "components": comps, "caps": []}
+    score, caps = apply_caps(raw, day, base)
     score = round(score)
     return {
         "date": day["date"],
         "score": score,
         "label": label(score),
         "skiable": score >= 50,
-        "new_snow_cm": new_snow,
-        "projected_base_cm": round(projected_base, 1) if projected_base is not None else None,
-        "components": {k: round(v) if v is not None else None for k, v in comps.items()},
+        **snow_info,
+        "components": {k: round(v) for k, v in comps.items() if v is not None and k in cfg()["day"]["weights"]},
         "caps": caps,
     }
 
 
-def snow_quality(recent: list[dict], today: dict | None) -> tuple[float, list[str]]:
-    """Penalise recent rain and freeze-thaw crusts at mid-mountain."""
-    q = cfg()["snow_quality"]
-    days = recent + ([today] if today else [])
-    mids = [_band(d, "mid", "base") for d in days]
-    notes = []
-    score = 100.0
-
-    rain = sum(m.get("rain_mm") or 0 for m in mids[:len(recent)])
-    if rain > 0.5:
-        pen = min(q["rain_penalty_max"], rain * q["rain_penalty_per_mm"])
-        score -= pen
-        notes.append(f"{rain:.1f} mm of rain at mid-mountain in the last {len(recent)} days")
-
-    for i in range(len(mids) - 1):
-        warm = (mids[i].get("temp_max_c") or -99) > q["freeze_thaw_warm_c"]
-        cold_after = (mids[i + 1].get("temp_min_c") or 99) < q["freeze_thaw_cold_c"]
-        snow_since = sum(m.get("new_snow_cm") or 0 for m in mids[i + 1:])
-        if warm and cold_after and snow_since < q["freeze_thaw_reset_cm"]:
-            score -= q["freeze_thaw_penalty"]
-            notes.append(f"Freeze-thaw after {days[i]['date']}: expect firm or icy snow")
-            break
-    return max(0.0, score), notes
-
-
-def today_score(cond: dict, recent: list[dict], today: dict | None) -> dict:
+def today_score(cond: dict, today: dict | None, today_state: dict | None, recent_states: list[dict]) -> dict:
     d = date.fromisoformat(today["date"]) if today else date.today()
     if is_closed(cond, d):
         return {"score": None, "label": "Closed", "components": {}, "notes": [], "caps": []}
@@ -172,15 +146,21 @@ def today_score(cond: dict, recent: list[dict], today: dict | None) -> dict:
     fresh = None
     if f72 is not None or f24 is not None:
         fresh = (f72 or 0) + (f24 or 0)  # 24h counted twice
-    quality, notes = snow_quality(recent, today)
     weather = weighted(weather_components(today), cfg()["day"]["weights"]) if today else None
+
+    # Notes: what the snow model saw over the last days and today.
+    notes = []
+    for st in recent_states[-1:] + ([today_state] if today_state else []):
+        for a in st.get("adjustments", []):
+            if a["points"] <= -10:
+                notes.append(f"{st['date']}: {a['reason']}")
 
     comps = {
         "base_depth": curve(cond.get("scoring_depth_cm"), "base_depth_cm"),
         "runs_open": cond.get("runs_open_pct"),
         "lifts_open": cond.get("lifts_open_pct"),
         "fresh_snow": curve(fresh, "fresh_snow_cm"),
-        "snow_quality": quality,
+        "snow_quality": today_state.get("surface_score") if today_state else None,
         "weather": weather,
     }
     raw = weighted(comps, cfg()["today"]["weights"])
@@ -194,17 +174,22 @@ def today_score(cond: dict, recent: list[dict], today: dict | None) -> dict:
         "score": score,
         "label": label(score),
         "skiable": score >= 50,
+        "surface": today_state.get("surface") if today_state else None,
         "components": {k: round(v) if v is not None else None for k, v in comps.items()},
         "notes": notes,
         "caps": caps,
     }
 
 
-def forecast_scores(cond: dict, days: list[dict]) -> list[dict]:
-    out, cum = [], 0.0
-    for day in days:
-        cum += forecast_new_snow(day) or 0
-        out.append(day_score(day, cond, cum))
+def forecast_scores(cond: dict, days: list[dict], states: list[dict]) -> list[dict]:
+    """Score each day from its snow-model state, and record the change from
+    the day before."""
+    out, prev = [], None
+    for day, st in zip(days, states):
+        ds = day_score(day, cond, st)
+        ds["score_change"] = (ds["score"] - prev) if ds["score"] is not None and prev is not None else None
+        prev = ds["score"] if ds["score"] is not None else prev
+        out.append(ds)
     return out
 
 

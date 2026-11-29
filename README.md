@@ -63,12 +63,33 @@ end of ski hours that day (16:00 → 16:00 local time).
 Weights, curves and caps are all in `config/scoring.yaml`.
 
 **Today score:** base depth 25%, runs open 25%, lifts open 15%, fresh snow over
-72h (last 24h counted twice) 15%, snow quality 10% (penalties for recent rain
-and freeze-thaw), today's weather 10%.
+72h (last 24h counted twice) 15%, today's snow surface score from the model 10%,
+today's weather 10%.
 
-**Day score** (each forecast day): new snow (mid and summit average) 30%,
-snowpack (projected depth + terrain open) 25%, temperature at mid 15%, rain 15%,
-summit wind gusts 10%, cloud cover 5%.
+**Day score** (each forecast day) comes from a day-by-day snow model
+(`app/snowmodel.py`). The model steps forward one day at a time: each day
+starts from the previous day's **snow surface score** (0–100, 60 = packed /
+groomed) and **base depth**, applies that day's weather at mid-mountain, and
+hands the result to the next day. The chain starts 3 days ago, so today's
+surface already reflects recent melt and refreeze.
+
+| Event (mid-mountain) | Surface score |
+|---|---|
+| New snow (4 pm the day before to 4 pm) | +3 per cm, max +40; 10 cm fully covers a refrozen crust |
+| High above +1 °C the day before, then overnight low below −2 °C | refreeze: −5 − 4 per °C above +1 °C, max −30, not below 25 |
+| High above +1 °C the day before, night stays at or above 0 °C | −10 (soft, no structure) |
+| High above +1 °C today | softening: −3 per °C, max −20, not below 30 |
+| Rain | −8 per mm, max −50 |
+| Grooming and skier traffic | fresh snow loses 50% of its boost per day; crust recovers 50% per day |
+
+Base depth each day: previous base + 30% of new snow − 0.3 cm per °C of mean
+ski-hours temperature above 0 − 0.1 cm per mm of rain.
+
+Day score = surface 40% + snowpack (projected base + open terrain) 25% + summit
+wind 15% + cloud cover 10% + comfort temperature 10%. Every day in `/score`
+includes `surface`, `surface_score`, `surface_change`, `adjustments` (the
+reasons, with points), `base_cm`, `high_c`, `overnight_low_c`, the flags
+`snows`, `melts`, `refreezes`, and `score_change` from the day before.
 
 **Caps:** more than 5 mm of rain at mid caps the score at 40; depth under 30 cm
 caps it at 50; summit gusts over 80 km/h cap it at 35. Days before opening or

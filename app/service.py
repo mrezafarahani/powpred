@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 from . import conditions as cond_mod
 from . import forecast as fc_mod
-from . import scoring, store
+from . import scoring, snowmodel, store
 from .config import resort as get_resort
 from .config import scoring as scoring_cfg
 from .http import cached
@@ -94,9 +94,11 @@ async def score(resort_id: str) -> dict:
     cond, fc = await asyncio.gather(conditions(resort_id), forecast(resort_id))
     days = fc["days"]
     today = days[0] if days else None
-    day_scores = scoring.forecast_scores(cond, days)
+    model = snowmodel.simulate(cond.get("scoring_depth_cm"), fc["recent"], days)
+    day_scores = scoring.forecast_scores(cond, days, model["days"])
     return {
-        "today": scoring.today_score(cond, fc["recent"], today),
+        "today": scoring.today_score(cond, today, model["days"][0] if model["days"] else None, model["recent"]),
+        "recent": model["recent"],
         "days": day_scores,
         "week": scoring.week_score(day_scores),
         "confidence": cond["confidence"],

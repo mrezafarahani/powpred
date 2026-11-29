@@ -91,40 +91,79 @@ def test_daily_metrics_cold_is_snow_warm_is_rain():
     assert warm["new_snow_cm"] == 0 and warm["rain_mm"] == 24
 
 
-# --- scoring ---
+# --- scoring and the day-by-day snow model ---
 
-def _day(d, snow=0.0, rain=0.0, temp=-6.0, gust=20.0, cloud=30.0):
-    band = {"new_snow_cm": snow, "rain_mm": rain, "temp_mean_c": temp, "temp_min_c": temp - 3,
-            "temp_max_c": temp + 3, "wind_gust_max_kmh": gust, "cloud_cover_pct": cloud}
+from app import snowmodel
+
+
+def _day(d, snow=0.0, rain=0.0, temp=-6.0, high=None, low=None, gust=20.0, cloud=30.0):
+    band = {"new_snow_cm": snow, "rain_mm": rain, "temp_mean_c": temp,
+            "temp_min_c": temp - 3 if low is None else low,
+            "temp_max_c": temp + 3 if high is None else high,
+            "overnight_min_c": temp - 3 if low is None else low,
+            "wind_gust_max_kmh": gust, "cloud_cover_pct": cloud}
     return {"date": d.isoformat(), "bands": {"base": band, "mid": band, "summit": band}}
 
 
 COND = {"status": "open", "season_open_date": "2026-11-01", "scoring_depth_cm": 120,
         "runs_open_pct": 90, "lifts_open_pct": 90}
+D0 = date(2026, 12, 5)
 
 
-def test_powder_day_beats_rain_day():
-    d = date(2026, 12, 5)
-    powder = scoring.day_score(_day(d, snow=30), COND, 30)
-    rain = scoring.day_score(_day(d, rain=12, temp=4), COND, 0)
-    assert powder["score"] >= 85 and powder["label"] == "Excellent"
-    assert rain["score"] <= 40 and rain["caps"]
-    assert rain["skiable"] is False
+def _run(days, base=120.0):
+    return snowmodel.simulate(base, [], days)["days"]
 
 
-def test_wind_cap_and_closed_days():
-    d = date(2026, 12, 5)
-    windy = scoring.day_score(_day(d, snow=30, gust=95), COND, 30)
+def test_overnight_snow_raises_next_day():
+    days = [_day(D0), _day(D0 + timedelta(days=1), snow=20)]
+    s = _run(days)
+    assert s[1]["surface_score"] > s[0]["surface_score"] + 20
+    assert s[1]["surface"] == "Powder" and s[1]["snows"]
+    assert any("New snow" in a["reason"] and a["points"] > 0 for a in s[1]["adjustments"])
+    assert s[1]["base_cm"] > s[0]["base_cm"]  # settled snow adds to the base
+
+
+def test_warm_day_then_refreeze_lowers_next_day():
+    days = [_day(D0, temp=3, high=6, low=-1), _day(D0 + timedelta(days=1), temp=-5, high=-2, low=-8)]
+    s = _run(days)
+    assert s[0]["melts"]
+    assert s[1]["refreezes"] and s[1]["surface"] == "Firm / icy"
+    assert s[1]["surface_change"] < 0
+    assert any("Refreeze" in a["reason"] for a in s[1]["adjustments"])
+
+
+def test_new_snow_covers_refrozen_crust():
+    warm = _day(D0, temp=3, high=6, low=-1)
+    no_snow = _run([warm, _day(D0 + timedelta(days=1), temp=-5, high=-2, low=-8)])[1]
+    snow = _run([warm, _day(D0 + timedelta(days=1), snow=12, temp=-5, high=-2, low=-8)])[1]
+    assert snow["surface_score"] > no_snow["surface_score"] + 30
+    assert not any("Refreeze" in a["reason"] for a in snow["adjustments"])
+
+
+def test_powder_tracks_out_over_following_days():
+    days = [_day(D0, snow=25)] + [_day(D0 + timedelta(days=i)) for i in range(1, 4)]
+    s = _run(days)
+    scores = [x["surface_score"] for x in s]
+    assert scores[0] > scores[1] > scores[2] > scores[3] >= 60
+
+
+def test_rain_day_scores_low_and_melts_base():
+    days = [_day(D0), _day(D0 + timedelta(days=1), rain=12, temp=4, high=6, low=2)]
+    s = _run(days)
+    rain = scoring.day_score(days[1], COND, s[1])
+    assert rain["score"] <= 40 and rain["caps"] and rain["skiable"] is False
+    assert s[1]["base_cm"] < s[0]["base_cm"]
+
+
+def test_day_score_change_and_closed_days():
+    days = [_day(D0), _day(D0 + timedelta(days=1), snow=30)]
+    scores = scoring.forecast_scores(COND, days, _run(days))
+    assert scores[1]["score_change"] > 0 and scores[1]["score"] >= 70
+    windy = scoring.day_score(_day(D0, snow=30, gust=95), COND, _run([_day(D0, snow=30, gust=95)])[0])
     assert windy["score"] <= 35
-    pre = scoring.day_score(_day(date(2026, 10, 20)), COND, 0)
+    pre_day = _day(date(2026, 10, 20))
+    pre = scoring.day_score(pre_day, COND, _run([pre_day])[0])
     assert pre["label"] == "Closed" and pre["score"] is None
-
-
-def test_freeze_thaw_penalty():
-    d = date(2026, 12, 5)
-    recent = [_day(d - timedelta(days=2), temp=3), _day(d - timedelta(days=1), temp=-8)]
-    q, notes = scoring.snow_quality(recent, _day(d, temp=-8))
-    assert q < 100 and any("Freeze-thaw" in n for n in notes)
 
 
 def test_week_score():

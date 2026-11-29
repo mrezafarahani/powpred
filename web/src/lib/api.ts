@@ -6,7 +6,25 @@ const API_URL = (process.env.POWPRED_API_URL ?? "https://powpred.vercel.app").re
 
 export type Label = "Excellent" | "Good" | "OK" | "Poor" | "Not recommended" | "Closed" | "No data";
 
-export type CompareDay = { date: string; score: number | null; label: Label; new_snow_cm: number | null };
+/** One day of the day-by-day snow model, as returned with every score. */
+export type SnowDay = {
+  base_cm: number | null;
+  surface: string;
+  surface_score: number;
+  high_c: number | null;
+  overnight_low_c: number | null;
+  snows: boolean;
+  melts: boolean;
+  refreezes: boolean;
+};
+
+export type CompareDay = SnowDay & {
+  date: string;
+  score: number | null;
+  label: Label;
+  score_change: number | null;
+  new_snow_cm: number | null;
+};
 export type Week = {
   score: number | null;
   label: Label;
@@ -22,6 +40,7 @@ export type CompareRow = {
   rank: number;
   today: { score: number | null; label: Label };
   week: Week;
+  base_cm: number | null;
   days: CompareDay[];
   confidence: number;
 };
@@ -81,13 +100,19 @@ export type ForecastDay = {
 };
 export type Forecast = { days: ForecastDay[]; recent: ForecastDay[]; source_errors?: Record<string, string> };
 
-export type DayScore = {
+export type Adjustment = { points: number; reason: string };
+
+export type DayScore = SnowDay & {
   date: string;
   score: number | null;
   label: Label;
   skiable?: boolean;
+  score_change: number | null;
   new_snow_cm: number | null;
-  projected_base_cm?: number | null;
+  rain_mm: number;
+  surface_change: number;
+  base_change_cm: number | null;
+  adjustments: Adjustment[];
   components: Record<string, number | null>;
   caps: string[];
 };
@@ -95,6 +120,7 @@ export type Score = {
   today: {
     score: number | null;
     label: Label;
+    surface?: string | null;
     components: Record<string, number | null>;
     notes: string[];
     caps: string[];

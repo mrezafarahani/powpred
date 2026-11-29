@@ -78,5 +78,20 @@ export function localizeText(text: string, u: Units): string {
   return text
     .replace(/(\d+(?:\.\d+)?) km\/h/g, (_, n) => wind(Number(n), u))
     .replace(/(\d+(?:\.\d+)?) mm/g, (_, n) => rain(Number(n), u))
-    .replace(/(\d+(?:\.\d+)?) cm/g, (_, n) => depth(Number(n), u));
+    .replace(/(\d+(?:\.\d+)?) cm/g, (_, n) => snow(Number(n), u))
+    .replace(/(-?\d+(?:\.\d+)?)°C/g, (_, n) => temp(Number(n), u));
+}
+
+/** "+12" / "−5" / "0" with a real minus sign. */
+export function signed(n: number | null | undefined): string {
+  if (!isNum(n)) return "";
+  if (n > 0) return `+${n}`;
+  if (n < 0) return `−${Math.abs(n)}`;
+  return "0";
+}
+
+/** Signed snow amount, e.g. "+0.7″" or "−1.2 cm". */
+export function signedSnow(cm: number | null | undefined, u: Units): string {
+  if (!isNum(cm) || cm === 0) return "";
+  return `${cm > 0 ? "+" : "−"}${snow(Math.abs(cm), u)}`;
 }

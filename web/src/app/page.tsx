@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { getCompare, type CompareRow } from "@/lib/api";
-import { monthDay, parseUnits, snow, weekday, type Units } from "@/lib/format";
+import { getCompare, type CompareDay, type CompareRow } from "@/lib/api";
+import { depth, monthDay, parseUnits, signed, snow, temp, weekday, type Units } from "@/lib/format";
 import { ErrorCard, Legend, ScoreChip, UnitToggle, levelClass } from "@/components/ui";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -9,8 +9,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
     <>
       <h1>Where to ski this week</h1>
       <p className="lede">
-        Each day gets a 0–100 score from fresh snow, snowpack, open terrain, temperature, rain and wind at the
-        resort&apos;s own elevation. Resorts are ranked by their week.
+        Each day gets a 0–100 score, worked out one day at a time from the day before: new snow, melting and
+        overnight refreezing change the snow surface, then base depth, open terrain, wind and visibility are added.
+        Resorts are ranked by their week.
       </p>
       <Suspense fallback={<GridSkeleton />}>
         <Ranking searchParams={searchParams} />
@@ -44,6 +45,7 @@ async function Ranking({ searchParams }: { searchParams: PageProps<"/">["searchP
             <tr>
               <th className="rank">#</th>
               <th className="name-h">Resort</th>
+              <th>Base</th>
               <th>Week</th>
               <th className="col-today">Today</th>
               {dates.map((d) => (
@@ -63,8 +65,10 @@ async function Ranking({ searchParams }: { searchParams: PageProps<"/">["searchP
       </div>
       <Legend />
       <p className="muted small" style={{ marginBottom: 0 }}>
-        Cells show the day&apos;s score and the forecast new snow. A score of 50 or more means the day is skiable.
-        Week score = 40% best day + 40% average + 20% share of days scoring 70+.
+        Each day is worked out from the day before: overnight snow raises the next day&apos;s score, while a day above
+        freezing followed by a cold night leaves the snow firm or icy and lowers it. Cells show the score and what
+        happens that day (❄ new snow, ☀ melting, ◆ refrozen surface). 50 or more means the day is skiable. Week
+        score = 40% best day + 40% average + 20% share of days scoring 70+.
       </p>
     </section>
   );
@@ -84,6 +88,7 @@ function Row({ r, dates, units }: { r: CompareRow; dates: string[]; units: Units
           </div>
         )}
       </td>
+      <td className="meta">{depth(r.base_cm, units)}</td>
       <td className="meta week">
         {r.week.score ?? "–"}
         <small>{r.week.label}</small>
@@ -94,7 +99,15 @@ function Row({ r, dates, units }: { r: CompareRow; dates: string[]; units: Units
       {dates.map((date) => {
         const d = byDate.get(date);
         if (!d) return <td key={date} aria-label="No forecast" />;
-        const tip = `${r.name} · ${weekday(date)} ${monthDay(date)}\n${d.label}${d.score !== null ? ` (${d.score})` : ""}\nNew snow: ${snow(d.new_snow_cm, units)}`;
+        const change = d.score_change !== null ? ` ${signed(d.score_change)} vs day before` : "";
+        const tip = [
+          `${r.name} · ${weekday(date)} ${monthDay(date)}`,
+          `${d.label}${d.score !== null ? ` (${d.score})` : ""}${change}`,
+          `Surface: ${d.surface}`,
+          `New snow: ${snow(d.new_snow_cm, units)}`,
+          `High ${temp(d.high_c, units)} · overnight low ${temp(d.overnight_low_c, units)}`,
+          `Base: ${depth(d.base_cm, units)}`,
+        ].join("\n");
         return (
           <td key={date}>
             <Link
@@ -104,13 +117,21 @@ function Row({ r, dates, units }: { r: CompareRow; dates: string[]; units: Units
               aria-label={tip.replace(/\n/g, ", ")}
             >
               <b>{d.score ?? "–"}</b>
-              <span>{d.score === null ? d.label : `❄ ${snow(d.new_snow_cm, units)}`}</span>
+              <span>{d.score === null ? d.label : dayEvent(d, units)}</span>
             </Link>
           </td>
         );
       })}
     </tr>
   );
+}
+
+/** The one thing that matters most that day, for the small line in the cell. */
+function dayEvent(d: CompareDay, units: Units): string {
+  if (d.snows) return `❄ ${snow(d.new_snow_cm, units)}`;
+  if (d.refreezes) return "◆ refrozen";
+  if (d.melts) return `☀ ${temp(d.high_c, units)}`;
+  return d.surface.split(" ")[0].replace(",", "");
 }
 
 function GridSkeleton() {
