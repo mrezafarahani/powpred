@@ -1,0 +1,140 @@
+import "server-only";
+import { cacheLife } from "next/cache";
+
+// The API is only called from the server; its address never reaches the browser.
+const API_URL = (process.env.POWPRED_API_URL ?? "https://powpred.vercel.app").replace(/\/$/, "");
+
+export type Label = "Excellent" | "Good" | "OK" | "Poor" | "Not recommended" | "Closed" | "No data";
+
+export type CompareDay = { date: string; score: number | null; label: Label; new_snow_cm: number | null };
+export type Week = {
+  score: number | null;
+  label: Label;
+  best_day: string | null;
+  best_day_score?: number;
+  average?: number;
+  good_days: number;
+  open_days?: number;
+};
+export type CompareRow = {
+  resort_id: string;
+  name: string;
+  rank: number;
+  today: { score: number | null; label: Label };
+  week: Week;
+  days: CompareDay[];
+  confidence: number;
+};
+export type Compare = { ranked_by: string; resorts: CompareRow[] };
+
+export type Resort = {
+  id: string;
+  name: string;
+  state: string;
+  lat: number;
+  lon: number;
+  timezone: string;
+  elevation_m: { base: number; mid: number; summit: number };
+};
+
+export type Conditions = {
+  status: "open" | "closed" | null;
+  season_open_date: string | null;
+  season_close_date: string | null;
+  reported_at: string | null;
+  base_depth_cm: number | null;
+  mid_depth_cm: number | null;
+  summit_depth_cm: number | null;
+  new_snow_24h_cm: number | null;
+  new_snow_72h_cm: number | null;
+  runs_open: number | null;
+  runs_total: number | null;
+  lifts_open: number | null;
+  lifts_total: number | null;
+  runs_open_pct: number | null;
+  lifts_open_pct: number | null;
+  scoring_depth_cm: number | null;
+  scoring_depth_from: string | null;
+  natural_snow: { station: string; date: string | null; snow_depth_cm: number | null } | null;
+  sources: string[];
+  confidence: number;
+  warnings: string[];
+};
+
+export type BandDay = {
+  new_snow_cm: number;
+  rain_mm: number;
+  temp_mean_c: number;
+  temp_min_c: number;
+  temp_max_c: number;
+  wind_gust_max_kmh: number | null;
+  cloud_cover_pct: number | null;
+  freezing_level_m: number | null;
+  new_snow_range_cm: [number, number];
+  models: string[];
+};
+export type ForecastDay = {
+  date: string;
+  bands: Partial<Record<"base" | "mid" | "summit", BandDay>>;
+  nws_new_snow_cm?: number | null;
+};
+export type Forecast = { days: ForecastDay[]; recent: ForecastDay[] };
+
+export type DayScore = {
+  date: string;
+  score: number | null;
+  label: Label;
+  skiable?: boolean;
+  new_snow_cm: number | null;
+  projected_base_cm?: number | null;
+  components: Record<string, number | null>;
+  caps: string[];
+};
+export type Score = {
+  today: {
+    score: number | null;
+    label: Label;
+    components: Record<string, number | null>;
+    notes: string[];
+    caps: string[];
+  };
+  days: DayScore[];
+  week: Week;
+  confidence: number;
+  warnings: string[];
+};
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+async function get<T>(path: string): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, { headers: { Accept: "application/json" } });
+  if (!res.ok) throw new ApiError(res.status, `API ${path} returned ${res.status}`);
+  return res.json() as Promise<T>;
+}
+
+// Conditions change a few times a day and the API caches upstream data for
+// 30-60 minutes, so a 15-minute UI cache keeps pages fast without going stale.
+const LIFE = { stale: 300, revalidate: 900, expire: 3600 };
+
+export async function getCompare(): Promise<Compare> {
+  "use cache";
+  cacheLife(LIFE);
+  return get<Compare>("/compare?units=metric");
+}
+
+export async function getResortDetail(id: string) {
+  "use cache";
+  cacheLife(LIFE);
+  const q = "units=metric";
+  const enc = encodeURIComponent(id);
+  const [score, conditions, forecast] = await Promise.all([
+    get<{ resort: Resort } & Score>(`/resorts/${enc}/score?${q}`),
+    get<{ resort: Resort; conditions: Conditions }>(`/resorts/${enc}/conditions?${q}`),
+    get<{ resort: Resort; forecast: Forecast }>(`/resorts/${enc}/forecast?${q}`),
+  ]);
+  return { resort: score.resort, score, conditions: conditions.conditions, forecast: forecast.forecast };
+}

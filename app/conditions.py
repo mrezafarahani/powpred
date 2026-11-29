@@ -70,7 +70,8 @@ def merge(reports: list[dict], snotel: dict | None = None) -> dict:
     if depth_src != "base_depth_cm":
         confidence -= 0.1 if out["scoring_depth_cm"] is not None else 0.3
         if out["scoring_depth_cm"] is not None:
-            warnings.append(f"No base depth reported; using {out['scoring_depth_from']} depth.")
+            names = {"mid_depth": "mid-mountain", "summit_depth": "summit", "snotel": "nearby SNOTEL station"}
+            warnings.append(f"No base depth reported; using {names[out['scoring_depth_from']]} depth.")
 
     def pct(a, b):
         return round(100 * a / b, 1) if a is not None and b else None

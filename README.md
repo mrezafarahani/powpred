@@ -78,6 +78,11 @@ after closing are labelled `Closed`.
 
 **Week score:** 0.4 × best day + 0.4 × average + 0.2 × share of days scoring 70 or more.
 
+## Web UI
+
+The `web/` folder is a Next.js frontend that calls this API from its server.
+It is deployed as its own Vercel project; see `web/README.md`.
+
 ## Layout
 
 ```
