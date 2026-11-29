@@ -64,9 +64,10 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   const snowiest = [...data.resorts].sort((a, b) => weekSnow(b) - weekSnow(a))[0];
 
   const allDates = [...new Set(data.resorts.flatMap((r) => r.days.map((d) => d.date)))].sort();
-  const states = [...new Set(data.resorts.map((r) => r.state ?? "").filter(Boolean))].sort();
+  const statesOf = (r: CompareRow) => (r.state ?? "").split("/").map((x) => x.trim()).filter(Boolean);
+  const states = [...new Set(data.resorts.flatMap(statesOf))].sort();
   const shown = data.resorts
-    .filter((r) => !stateFilter || r.state === stateFilter)
+    .filter((r) => !stateFilter || statesOf(r).includes(stateFilter))
     .filter((r) => !dayFilter || (r.days.find((d) => d.date === dayFilter)?.score ?? 0) >= 50)
     .sort((a, b) => SORT_VALUE[sort](b) - SORT_VALUE[sort](a) || a.rank - b.rank);
   const dayLabel = dayFilter ? `${dayName(dayFilter, localDate)} ${monthDay(dayFilter)}` : "";
