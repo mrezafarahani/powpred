@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ApiError, getResortDetail, getWebcams, type DayScore, type ForecastDay } from "@/lib/api";
 import { camAge, camTitle, freshCams } from "@/lib/webcams";
@@ -23,6 +24,9 @@ import { Bar, ErrorCard, PassTags, ScoreChip, levelClass } from "@/components/ui
 import { Hero } from "@/components/hero";
 import { RemoveResort } from "@/components/add-resort";
 import { StarButton } from "@/components/star";
+import { ShareButton } from "@/components/share";
+import { shareLine } from "@/lib/share-text";
+import { SITE_URL } from "@/lib/site";
 import { auth } from "@clerk/nextjs/server";
 import { getStars } from "@/lib/stars";
 import { TREND_ARROW, trendOf } from "@/lib/trend";
@@ -43,6 +47,18 @@ const COMPONENT_LABELS: Record<string, [string, string]> = {
   snow_quality: ["Snow surface", "10%"],
   weather: ["Today's weather", "10%"],
 };
+
+export async function generateMetadata({ params }: PageProps<"/resorts/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  if (!/^[a-z0-9-]{1,80}$/.test(id)) return {};
+  const data = await getResortDetail(id).catch(() => null);
+  if (!data) return {};
+  const line = shareLine({ name: data.resort.name, local_date: data.score.local_date, week: data.score.week, days: data.score.days }, "imperial");
+  return {
+    title: `${data.resort.name} ski forecast`,
+    description: line.replace(/ Via PowPred:$/, ""),
+  };
+}
 
 export default function ResortPage({ params, searchParams }: PageProps<"/resorts/[id]">) {
   return (
@@ -115,6 +131,13 @@ async function Detail({
         <div className="hero-passes">
           <PassTags passes={resort.passes} />
           <StarButton resortId={resort.id} name={resort.name} starred={stars.includes(resort.id)} />
+          <ShareButton
+            resortId={resort.id}
+            url={`${SITE_URL}/resorts/${resort.id}?units=${units}`}
+            title={`${resort.name} ski forecast`}
+            text={shareLine({ name: resort.name, local_date: score.local_date, week: score.week, days: score.days }, units)}
+            className="on-hero"
+          />
         </div>
         <div className="highlight">
           <div>

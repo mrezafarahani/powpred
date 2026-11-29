@@ -13,6 +13,9 @@ import { TREND_ARROW, trendOf } from "@/lib/trend";
 import { auth } from "@clerk/nextjs/server";
 import { getStars } from "@/lib/stars";
 import { StarButton } from "@/components/star";
+import { ShareButton } from "@/components/share";
+import { shareLine } from "@/lib/share-text";
+import { SITE_URL } from "@/lib/site";
 import { FEATURED } from "@/lib/featured";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -257,6 +260,14 @@ function ResortCard({
       </div>
     </Link>
     <StarButton resortId={r.resort_id} name={r.name} starred={starred} className="rc-star" />
+    <div className="rc-actions">
+      <ShareButton
+        resortId={r.resort_id}
+        url={`${SITE_URL}/resorts/${r.resort_id}?units=${units}`}
+        title={`${r.name} ski forecast`}
+        text={shareLine(r, units)}
+      />
+    </div>
     </div>
   );
 }
