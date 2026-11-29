@@ -82,6 +82,11 @@ surface already reflects recent melt and refreeze.
 | Rain | −8 per mm, max −50 |
 | Grooming and skier traffic | fresh snow loses 50% of its boost per day; crust recovers 50% per day |
 
+**Which 7 days:** before the end of ski hours (4 pm resort time) the 7 days
+start today; after it they start tomorrow, and today moves into the chain's
+history so tonight's snow or refreeze still feeds into tomorrow. Responses
+include `local_date` and `starts_tomorrow`.
+
 Base depth each day: previous base + 30% of new snow − 0.3 cm per °C of mean
 ski-hours temperature above 0 − 0.1 cm per mm of rain.
 

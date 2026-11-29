@@ -221,3 +221,18 @@ def test_openmeteo_parse_multi_location():
     out = {b: openmeteo.parse(d) for b, d in zip(["base", "mid", "summit"], data)}
     assert out["summit"]["elevation_m"] == 3000
     assert out["mid"]["models"]["gfs_seamless"]["temperature_2m"] == [-2.0]
+
+
+def test_window_starts_tomorrow_after_ski_hours():
+    from datetime import datetime
+    d0 = date(2026, 12, 1)
+    times = _times(d0 - timedelta(days=4), 14)
+    om = {"times": times}
+    om_by_band = {b: {"time": times, "models": {"m": _model(times, -5.0, 0.0)}} for b in ("base", "mid", "summit")}
+    resort = {"timezone": "America/Denver"}
+    morning = forecast.build(resort, om_by_band, None, (9, 16), now=datetime(2026, 12, 1, 10))
+    evening = forecast.build(resort, om_by_band, None, (9, 16), now=datetime(2026, 12, 1, 18))
+    assert morning["days"][0]["date"] == "2026-12-01" and not morning["starts_tomorrow"]
+    assert evening["days"][0]["date"] == "2026-12-02" and evening["starts_tomorrow"]
+    assert evening["recent"][-1]["date"] == "2026-12-01"  # today still feeds the chain
+    assert len(morning["days"]) == len(evening["days"]) == 7

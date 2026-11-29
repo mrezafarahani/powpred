@@ -159,7 +159,8 @@ def step(prev: dict, day: dict, *, evolve_base: bool = True) -> dict:
     }
 
 
-def simulate(base_cm: float | None, recent: list[dict], days: list[dict]) -> dict:
+def simulate(base_cm: float | None, recent: list[dict], days: list[dict],
+             first_day_is_today: bool = True) -> dict:
     """Run the chain over the recent (past) days and then the forecast days,
     one day at a time. Returns {"recent": [...], "days": [...]}; the first
     forecast day is today."""
@@ -172,7 +173,7 @@ def simulate(base_cm: float | None, recent: list[dict], days: list[dict]) -> dic
         state = {"surface": s["_surface"], "base_cm": base_cm, "high_c": s["high_c"]}
     for i, d in enumerate(days):
         # Today's base is the reported one; later days evolve from it.
-        s = step(state, d, evolve_base=i > 0)
+        s = step(state, d, evolve_base=i > 0 or not first_day_is_today)
         out["days"].append(_public(s))
         state = {"surface": s["_surface"], "base_cm": s["base_cm"], "high_c": s["high_c"]}
     return out

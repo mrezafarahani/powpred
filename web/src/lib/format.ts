@@ -95,3 +95,14 @@ export function signedSnow(cm: number | null | undefined, u: Units): string {
   if (!isNum(cm) || cm === 0) return "";
   return `${cm > 0 ? "+" : "−"}${snow(Math.abs(cm), u)}`;
 }
+
+/** "Today", "Tomorrow" or the weekday, relative to the resort's local date. */
+export function dayName(iso: string, localDate: string | undefined): string {
+  if (localDate) {
+    if (iso === localDate) return "Today";
+    const next = new Date(`${localDate}T12:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    if (iso === next.toISOString().slice(0, 10)) return "Tomorrow";
+  }
+  return weekday(iso);
+}

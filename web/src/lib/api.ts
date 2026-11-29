@@ -38,7 +38,9 @@ export type CompareRow = {
   resort_id: string;
   name: string;
   rank: number;
-  today: { score: number | null; label: Label };
+  local_date: string;
+  starts_tomorrow: boolean;
+  today: { score: number | null; label: Label; surface?: string | null };
   week: Week;
   base_cm: number | null;
   days: CompareDay[];
@@ -117,6 +119,8 @@ export type DayScore = SnowDay & {
   caps: string[];
 };
 export type Score = {
+  local_date: string;
+  starts_tomorrow: boolean;
   today: {
     score: number | null;
     label: Label;

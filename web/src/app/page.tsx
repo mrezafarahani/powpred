@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getCompare, type CompareDay, type CompareRow } from "@/lib/api";
-import { depth, monthDay, parseUnits, signed, snow, temp, weekday, type Units } from "@/lib/format";
+import { dayName, depth, monthDay, parseUnits, signed, snow, temp, weekday, type Units } from "@/lib/format";
 import { ErrorCard, Legend, ScoreChip, UnitToggle, levelClass } from "@/components/ui";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -30,7 +30,8 @@ async function Ranking({ searchParams }: { searchParams: PageProps<"/">["searchP
   }
   // Resorts in different time zones can start on different dates; use the union.
   const dates = [...new Set(data.resorts.flatMap((r) => r.days.map((d) => d.date)))].sort();
-  const today = data.resorts[0]?.days[0]?.date;
+  const localDate = data.resorts[0]?.local_date;
+  const startsTomorrow = data.resorts.some((r) => r.starts_tomorrow);
 
   return (
     <section className="card" aria-labelledby="ranking">
@@ -38,6 +39,11 @@ async function Ranking({ searchParams }: { searchParams: PageProps<"/">["searchP
         <h2 id="ranking" style={{ margin: 0 }}>7-day ski scores</h2>
         <UnitToggle path="/" units={units} />
       </div>
+      {startsTomorrow && (
+        <p className="muted small" style={{ marginTop: 0 }}>
+          Today&apos;s ski day is over, so the 7 days start tomorrow. Tonight&apos;s weather is already counted.
+        </p>
+      )}
       <p className="swipe-hint">Swipe the table to see all 7 days →</p>
       <div className="grid-wrap">
         <table className="grid">
@@ -50,7 +56,7 @@ async function Ranking({ searchParams }: { searchParams: PageProps<"/">["searchP
               <th className="col-today">Today</th>
               {dates.map((d) => (
                 <th key={d} className="day" scope="col">
-                  <b>{d === today ? "Today" : weekday(d)}</b>
+                  <b>{dayName(d, localDate)}</b>
                   {monthDay(d)}
                 </th>
               ))}

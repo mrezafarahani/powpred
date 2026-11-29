@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApiError, getResortDetail, type DayScore, type ForecastDay } from "@/lib/api";
-import { depth, elevation, localizeText, monthDay, parseUnits, pct, rain, signed, signedSnow, snow, temp, weekday, wind, type Units } from "@/lib/format";
+import { dayName, depth, elevation, localizeText, monthDay, parseUnits, pct, rain, signed, signedSnow, snow, temp, wind, type Units } from "@/lib/format";
 import { Bar, ErrorCard, ScoreChip, UnitToggle, levelClass } from "@/components/ui";
 
 const RESORTS = ["park-city", "vail", "northstar", "heavenly", "mammoth"];
@@ -149,6 +149,12 @@ async function Detail({
 
       <section className="card" aria-labelledby="forecast">
         <h2 id="forecast">Next 7 days, one day at a time</h2>
+        {score.starts_tomorrow && (
+          <p className="small" style={{ marginTop: 0 }}>
+            Today&apos;s ski day is over, so the forecast starts tomorrow. Today and tonight are already counted in
+            tomorrow&apos;s snow surface.
+          </p>
+        )}
         <p className="muted small" style={{ marginTop: 0 }}>
           Each day starts from the snow surface the day before. Overnight snow adds points; a day above freezing
           followed by a cold night refreezes the snow and takes points away; grooming and skier traffic move the
@@ -169,12 +175,12 @@ async function Detail({
               </tr>
             </thead>
             <tbody>
-              {score.days.map((d, i) => (
+              {score.days.map((d) => (
                 <ForecastRow
                   key={d.date}
                   day={d}
                   fc={fcByDate.get(d.date)}
-                  first={i === 0}
+                  localDate={score.local_date}
                   maxSnow={maxSnow}
                   units={units}
                 />
@@ -199,13 +205,13 @@ async function Detail({
 function ForecastRow({
   day,
   fc,
-  first,
+  localDate,
   maxSnow,
   units,
 }: {
   day: DayScore;
   fc: ForecastDay | undefined;
-  first: boolean;
+  localDate: string;
   maxSnow: number;
   units: Units;
 }) {
@@ -216,7 +222,7 @@ function ForecastRow({
   return (
     <tr>
       <td>
-        <strong>{first ? "Today" : weekday(day.date)}</strong> <span className="muted">{monthDay(day.date)}</span>
+        <strong>{dayName(day.date, localDate)}</strong> <span className="muted">{monthDay(day.date)}</span>
       </td>
       <td>
         <ScoreChip score={day.score} label={day.label} />

@@ -93,11 +93,21 @@ async def forecast(resort_id: str) -> dict:
 async def score(resort_id: str) -> dict:
     cond, fc = await asyncio.gather(conditions(resort_id), forecast(resort_id))
     days = fc["days"]
-    today = days[0] if days else None
-    model = snowmodel.simulate(cond.get("scoring_depth_cm"), fc["recent"], days)
+    starts_tomorrow = fc.get("starts_tomorrow", False)
+    model = snowmodel.simulate(cond.get("scoring_depth_cm"), fc["recent"], days,
+                               first_day_is_today=not starts_tomorrow)
+    # "Today" is the first forecast day, or the last recent day once ski hours are over.
+    if starts_tomorrow and fc["recent"]:
+        today, today_state, before = fc["recent"][-1], model["recent"][-1], model["recent"][:-1]
+    else:
+        today = days[0] if days else None
+        today_state = model["days"][0] if model["days"] else None
+        before = model["recent"]
     day_scores = scoring.forecast_scores(cond, days, model["days"])
     return {
-        "today": scoring.today_score(cond, today, model["days"][0] if model["days"] else None, model["recent"]),
+        "local_date": fc.get("local_date"),
+        "starts_tomorrow": starts_tomorrow,
+        "today": scoring.today_score(cond, today, today_state, before),
         "recent": model["recent"],
         "days": day_scores,
         "week": scoring.week_score(day_scores),

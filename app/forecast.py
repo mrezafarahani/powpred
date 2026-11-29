@@ -120,18 +120,29 @@ def nws_daily_snow(hourly: dict[str, float], day: date, ski_end_h: int) -> float
     return round(sum(present), 1)
 
 
+def now_local(timezone: str) -> datetime:
+    return datetime.now(ZoneInfo(timezone))
+
+
 def today_local(timezone: str) -> date:
-    return datetime.now(ZoneInfo(timezone)).date()
+    return now_local(timezone).date()
 
 
 def build(resort: dict, om_by_band: dict[str, dict], nws: dict | None,
-          ski_hours: tuple[int, int], days: int = 7, past_days: int = 3) -> dict:
-    """Returns {"recent": [past days], "days": [today .. today+days-1]}.
+          ski_hours: tuple[int, int], days: int = 7, past_days: int = 3,
+          now: datetime | None = None) -> dict:
+    """Returns {"recent": [...], "days": [7 days], "local_date", "starts_tomorrow"}.
+
+    Before the end of ski hours the 7 days start today. After it (the ski day
+    is over) they start tomorrow, and today joins `recent` so tonight's
+    weather still feeds into tomorrow through the snow model.
     Each entry: {"date", "bands": {band: consensus metrics}, "nws_new_snow_cm"}.
     """
-    today = today_local(resort["timezone"])
-    out = {"recent": [], "days": []}
-    for offset in range(-past_days, days):
+    now = now or now_local(resort["timezone"])
+    today = now.date()
+    start = 1 if now.hour >= ski_hours[1] else 0
+    out = {"recent": [], "days": [], "local_date": today.isoformat(), "starts_tomorrow": start == 1}
+    for offset in range(-past_days, start + days):
         d = today + timedelta(days=offset)
         bands = {}
         for band in BANDS:
@@ -147,5 +158,5 @@ def build(resort: dict, om_by_band: dict[str, dict], nws: dict | None,
         entry = {"date": d.isoformat(), "bands": bands}
         if nws:
             entry["nws_new_snow_cm"] = nws_daily_snow(nws.get("hourly_snow_cm"), d, ski_hours[1])
-        (out["recent"] if offset < 0 else out["days"]).append(entry)
+        (out["recent"] if offset < start else out["days"]).append(entry)
     return out
