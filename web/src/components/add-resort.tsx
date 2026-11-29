@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { addToMyResortsAction, canRemoveAction, removeResortAction } from "@/app/actions";
 import { PassTags } from "./ui";
+import { track } from "@vercel/analytics";
 import type { PassTag } from "@/lib/api";
 
 type Hit = {
@@ -69,6 +70,7 @@ export function AddResort({ units, mine }: { units: string; mine: string[] }) {
         setStatus({ kind: "error", text: result.error });
         return;
       }
+      track("resort_added", { resort: result.id, new_to_app: !hit.tracked_id });
       setStatus({ kind: "info", text: `${result.name ?? hit.name} is on your page.` });
       onQuery("");
       router.refresh();
@@ -84,7 +86,7 @@ export function AddResort({ units, mine }: { units: string; mine: string[] }) {
           your account and only you see it.
         </p>
         <SignInButton mode="modal">
-          <button className="btn">Sign in to start</button>
+          <button className="btn" onClick={() => track("sign_in_click", { from: "build_page" })}>Sign in to start</button>
         </SignInButton>
       </section>
     );

@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition } from "react";
 import { SignInButton, useAuth } from "@clerk/nextjs";
 import { toggleStarAction } from "@/app/actions";
+import { track } from "@vercel/analytics";
 
 function StarIcon({ filled }: { filled: boolean }) {
   return (
@@ -29,7 +30,7 @@ export function StarButton({ resortId, name, starred, className = "" }: { resort
   if (!isSignedIn) {
     return (
       <SignInButton mode="modal">
-        <button type="button" className={`star ${className}`} aria-label={`Sign in to save ${name} to My resorts`} title="Sign in to save to My resorts">
+        <button type="button" className={`star ${className}`} aria-label={`Sign in to save ${name} to My resorts`} onClick={() => track("sign_in_click", { from: "star" })} title="Sign in to save to My resorts">
           <StarIcon filled={false} />
         </button>
       </SignInButton>
@@ -48,6 +49,7 @@ export function StarButton({ resortId, name, starred, className = "" }: { resort
           setShown(!shown);
           const r = await toggleStarAction(resortId, !shown);
           if ("error" in r) setError(true);
+          else track(shown ? "resort_unsaved" : "resort_saved", { resort: resortId });
         })
       }
     >

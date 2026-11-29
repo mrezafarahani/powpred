@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
 import { PASS_OPTIONS, SORTS, type PassFilter, type SortKey } from "@/lib/sorts";
+import { track } from "@vercel/analytics";
 
 type Filters = { sort: SortKey; day: string; state: string; pass: PassFilter[]; view: string };
 
@@ -39,6 +40,7 @@ export function Controls({
 
   function go(next: Partial<Filters>) {
     const v = { ...shownFilters, ...next };
+    for (const [k, val] of Object.entries(next)) track("filter_change", { control: k, value: Array.isArray(val) ? val.join(",") || "any" : val || "any" });
     const p = new URLSearchParams({ units });
     if (v.sort !== "week") p.set("sort", v.sort);
     if (v.day) p.set("day", v.day);

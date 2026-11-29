@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { track } from "@vercel/analytics";
 
 export type CamView = { id: string; title: string; age: string; image: string; thumbnail: string; video: string | null };
 
@@ -28,7 +29,10 @@ export function WebcamGrid({ cams, sourceUrl, hidden }: { cams: CamView[]; sourc
     <>
       <div className="cams">
         {cams.map((c, i) => (
-          <button key={c.id} type="button" className="cam" onClick={() => setOpen(i)} aria-label={`${c.title}, ${c.age}. Open full size`}>
+          <button key={c.id} type="button" className="cam" onClick={() => {
+              setOpen(i);
+              track("webcam_open", { video: !!c.video });
+            }} aria-label={`${c.title}, ${c.age}. Open full size`}>
             <span className="cam-img">
               <img src={c.thumbnail} alt="" loading="lazy" decoding="async" />
               <span className="cam-age">{c.video ? `▶ Live · ${c.age}` : c.age}</span>
