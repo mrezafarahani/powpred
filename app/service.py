@@ -1,0 +1,101 @@
+"""Fetches from all sources for a resort, with caching and per-source error
+isolation (one failing source never fails the request)."""
+import asyncio
+import logging
+from datetime import datetime, timedelta, timezone
+
+from . import conditions as cond_mod
+from . import forecast as fc_mod
+from . import scoring, store
+from .config import resort as get_resort
+from .config import scoring as scoring_cfg
+from .http import cached
+from .sources import mtnpowder, nws, onthesnow, openmeteo, snotel
+
+log = logging.getLogger(__name__)
+
+CONDITIONS_TTL = 30 * 60
+FORECAST_TTL = 60 * 60
+SNOTEL_TTL = 6 * 60 * 60
+
+
+async def _safe(name: str, coro, errors: dict):
+    try:
+        return await coro
+    except Exception as e:  # noqa: BLE001 - record and carry on with other sources
+        log.warning("source %s failed: %s", name, e)
+        errors[name] = f"{type(e).__name__}: {e}"[:300]
+        return None
+
+
+async def conditions(resort_id: str) -> dict:
+    r = get_resort(resort_id)
+    src = r["sources"]
+    errors: dict[str, str] = {}
+
+    async def fetch_all():
+        tasks = {}
+        if "mtnpowder" in src:
+            tasks["mtnpowder"] = mtnpowder.fetch(src["mtnpowder"])
+        if "onthesnow" in src:
+            tasks["onthesnow"] = onthesnow.fetch(src["onthesnow"])
+        if "snotel" in src:
+            tasks["snotel"] = cached(f"snotel:{src['snotel']}", SNOTEL_TTL,
+                                     lambda: snotel.fetch(src["snotel"]))
+        results = await asyncio.gather(*(_safe(k, v, errors) for k, v in tasks.items()))
+        res = dict(zip(tasks, results))
+        reports = [res.get(k) for k in ("mtnpowder", "onthesnow")]  # trust order
+        merged = cond_mod.merge(reports, res.get("snotel"))
+
+        # Lift count missing (e.g. after hours): use today's last known value.
+        if merged["lifts_open"] is None and merged["lifts_total"]:
+            since = (datetime.now(timezone.utc) - timedelta(hours=18)).isoformat()
+            prev = store.latest_with(resort_id, "lifts_open", since)
+            if prev:
+                merged["lifts_open"] = prev["lifts_open"]
+                merged["lifts_open_pct"] = prev["lifts_open_pct"]
+                merged["field_sources"]["lifts_open"] = "history"
+
+        merged["source_errors"] = errors
+        if merged["sources"]:
+            store.save(resort_id, merged)
+        return merged
+
+    return await cached(f"conditions:{resort_id}", CONDITIONS_TTL, fetch_all)
+
+
+async def forecast(resort_id: str) -> dict:
+    r = get_resort(resort_id)
+    ski_hours = tuple(scoring_cfg()["ski_hours"])
+    errors: dict[str, str] = {}
+
+    async def fetch_all():
+        bands = list(r["elevation_m"].items())
+        tasks = [_safe(f"open-meteo:{b}", openmeteo.fetch(r["lat"], r["lon"], elev, r["timezone"]), errors)
+                 for b, elev in bands]
+        if r["sources"].get("nws"):
+            tasks.append(_safe("nws", nws.fetch(r["lat"], r["lon"], r["timezone"]), errors))
+        results = await asyncio.gather(*tasks)
+        om_by_band = {b: res for (b, _), res in zip(bands, results[: len(bands)]) if res}
+        nws_data = results[len(bands)] if len(results) > len(bands) else None
+        fc = fc_mod.build(r, om_by_band, nws_data, ski_hours)
+        fc["elevation_m"] = r["elevation_m"]
+        fc["nws_grid_elevation_m"] = nws_data.get("grid_elevation_m") if nws_data else None
+        fc["source_errors"] = errors
+        return fc
+
+    return await cached(f"forecast:{resort_id}", FORECAST_TTL, fetch_all)
+
+
+async def score(resort_id: str) -> dict:
+    cond, fc = await asyncio.gather(conditions(resort_id), forecast(resort_id))
+    days = fc["days"]
+    today = days[0] if days else None
+    day_scores = scoring.forecast_scores(cond, days)
+    return {
+        "today": scoring.today_score(cond, fc["recent"], today),
+        "days": day_scores,
+        "week": scoring.week_score(day_scores),
+        "confidence": cond["confidence"],
+        "warnings": cond["warnings"],
+    }

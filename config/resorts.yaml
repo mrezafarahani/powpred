@@ -1,0 +1,66 @@
+# Resort registry.
+# lat/lon is a point on the mountain (not the town). Forecasts are requested at
+# three elevations (base / mid / summit) so temperature, rain-vs-snow and wind
+# are evaluated where people actually ski.
+# Elevations are in metres.
+
+park-city:
+  name: Park City Mountain
+  state: UT
+  timezone: America/Denver
+  lat: 40.6514
+  lon: -111.5080
+  elevation_m: {base: 2073, mid: 2560, summit: 3049}
+  sources:
+    onthesnow: utah/park-city-mountain-resort
+    snotel: "814:UT:SNTL"        # Thaynes Canyon, 2822 m, ~4 km away
+    nws: true
+
+vail:
+  name: Vail
+  state: CO
+  timezone: America/Denver
+  lat: 39.6061
+  lon: -106.3550
+  elevation_m: {base: 2475, mid: 3000, summit: 3527}
+  sources:
+    onthesnow: colorado/vail
+    snotel: "842:CO:SNTL"        # Vail Mountain, 3136 m, ~2.5 km away
+    nws: true
+
+northstar:
+  name: Northstar California
+  state: CA
+  timezone: America/Los_Angeles
+  lat: 39.2746
+  lon: -120.1211
+  elevation_m: {base: 1929, mid: 2280, summit: 2624}
+  sources:
+    onthesnow: california/northstar-california
+    snotel: "834:CA:SNTL"        # Truckee #2, 1981 m, ~6 km away (lower than the resort)
+    nws: true
+
+heavenly:
+  name: Heavenly
+  state: CA/NV
+  timezone: America/Los_Angeles
+  lat: 38.9353
+  lon: -119.9400
+  elevation_m: {base: 1993, mid: 2530, summit: 3068}
+  sources:
+    onthesnow: california/heavenly-mountain-resort
+    snotel: "518:CA:SNTL"        # Heavenly Valley, 2603 m, ~2.4 km away
+    nws: true
+
+mammoth:
+  name: Mammoth Mountain
+  state: CA
+  timezone: America/Los_Angeles
+  lat: 37.6308
+  lon: -119.0326
+  elevation_m: {base: 2424, mid: 2900, summit: 3369}
+  sources:
+    mtnpowder: 60                # official resort feed (Alterra / Mtn Powder)
+    onthesnow: california/mammoth-mountain-ski-area
+    nws: true
+    # no SNOTEL station within 50 km

@@ -1,0 +1,69 @@
+# All scoring weights and thresholds. Scores are 0-100.
+# Curves are piecewise-linear: a list of [input, score] points; values outside
+# the range are clamped to the first/last score.
+
+today:
+  weights:
+    base_depth: 0.25
+    runs_open: 0.25
+    lifts_open: 0.15
+    fresh_snow: 0.15
+    snow_quality: 0.10
+    weather: 0.10
+
+day:
+  weights:
+    new_snow: 0.30
+    snowpack: 0.25
+    temperature: 0.15
+    rain: 0.15
+    wind: 0.10
+    visibility: 0.05
+
+curves:
+  base_depth_cm: [[20, 0], [150, 100]]
+  # 72h fresh snow, with the last 24h counted twice
+  fresh_snow_cm: [[0, 0], [40, 100]]
+  # new snow for a forecast day (avg of mid + summit). No new snow still
+  # skis fine on groomers, so it does not score 0.
+  new_snow_cm: [[0, 40], [5, 60], [15, 85], [25, 100]]
+  # mean temperature at mid-mountain during ski hours
+  temperature_c: [[-25, 10], [-18, 50], [-12, 100], [-2, 100], [2, 60], [6, 25], [10, 0]]
+  rain_mm: [[0, 100], [1, 80], [3, 50], [5, 20], [10, 0]]
+  # max gust at the summit during ski hours
+  wind_gust_kmh: [[30, 100], [50, 70], [70, 30], [90, 0]]
+  cloud_cover_pct: [[0, 100], [100, 40]]
+
+snow_quality:
+  rain_penalty_per_mm: 8      # rain at mid-mountain in the last 72h
+  rain_penalty_max: 60
+  freeze_thaw_penalty: 35     # max > +1C then min < -3C, with no new snow >= 5cm after
+  freeze_thaw_warm_c: 1
+  freeze_thaw_cold_c: -3
+  freeze_thaw_reset_cm: 5
+
+# snow added to the projected base for forecast days (fresh snow settles)
+settle_factor: 0.3
+
+caps:
+  heavy_rain_mm: 5            # rain at mid > this -> score capped
+  heavy_rain_cap: 40
+  thin_base_cm: 30            # base < this -> score capped
+  thin_base_cap: 50
+  high_wind_gust_kmh: 80      # summit gust > this -> score capped
+  high_wind_cap: 35
+
+labels:                       # lower bound -> label
+  - [85, Excellent]
+  - [70, Good]
+  - [50, OK]
+  - [30, Poor]
+  - [0, Not recommended]
+
+week:
+  best_day_weight: 0.4
+  average_weight: 0.4
+  good_days_weight: 0.2
+  good_day_threshold: 70
+
+ski_hours: [9, 16]            # local time, [start, end)
