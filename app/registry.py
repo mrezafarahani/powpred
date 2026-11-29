@@ -13,7 +13,7 @@ from .config import resorts as builtin_resorts
 from .http import client
 from .sources import onthesnow
 
-MAX_ADDED = 20
+MAX_ADDED = 80  # resorts added by users, shared by everyone who saves them
 SNOTEL_MAX_KM = 15
 _TTL = 30  # seconds to cache the added-resort list per instance
 

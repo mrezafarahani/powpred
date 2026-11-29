@@ -20,11 +20,11 @@ export function Controls({
   view,
   signedIn,
   myCount,
-  allCount,
+  featuredCount,
 }: Filters & {
   signedIn: boolean;
   myCount: number;
-  allCount: number;
+  featuredCount: number;
   units: string;
   days: { value: string; label: string }[];
   states: string[];
@@ -68,8 +68,8 @@ export function Controls({
         <label>
           Show
           <select value={f.view} onChange={(e) => go({ view: e.target.value })}>
-            <option value="">All resorts ({allCount})</option>
-            <option value="mine">My resorts ({myCount})</option>
+            <option value="">My resorts ({myCount})</option>
+            <option value="featured">Featured ({featuredCount})</option>
           </select>
         </label>
       )}

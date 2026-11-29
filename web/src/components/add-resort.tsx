@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { SignInButton, useAuth } from "@clerk/nextjs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { addResortAction, canRemoveAction, removeResortAction } from "@/app/actions";
+import { addToMyResortsAction, canRemoveAction, removeResortAction } from "@/app/actions";
 import { PassTags } from "./ui";
 import type { PassTag } from "@/lib/api";
 
@@ -17,7 +17,7 @@ type Hit = {
   passes?: PassTag[];
 };
 
-export function AddResort({ units }: { units: string }) {
+export function AddResort({ units, mine }: { units: string; mine: string[] }) {
   const router = useRouter();
   const { isSignedIn } = useAuth();
   const inputId = useId();
@@ -36,7 +36,7 @@ export function AddResort({ units }: { units: string }) {
     setQ(value);
     if (timer.current) clearTimeout(timer.current);
     const term = value.trim();
-    const mine = ++seq.current;
+    const mineSeq = ++seq.current;
     if (term.length < 2) {
       setHits([]);
       setSearching(false);
@@ -47,37 +47,54 @@ export function AddResort({ units }: { units: string }) {
       try {
         const res = await fetch(`/api/catalog?q=${encodeURIComponent(term)}`);
         const data = await res.json();
-        if (mine === seq.current) setHits(data.results ?? []);
+        if (mineSeq === seq.current) setHits(data.results ?? []);
       } catch {
-        if (mine === seq.current) setHits([]);
+        if (mineSeq === seq.current) setHits([]);
       } finally {
-        if (mine === seq.current) setSearching(false);
+        if (mineSeq === seq.current) setSearching(false);
       }
     }, 250);
   }
 
   function add(hit: Hit) {
     setAdding(hit.path);
-    setStatus({ kind: "info", text: `Adding ${hit.name}: reading its location and elevations…` });
+    setStatus({
+      kind: "info",
+      text: hit.tracked_id ? `Adding ${hit.name} to your page…` : `Adding ${hit.name}: reading its location and elevations…`,
+    });
     startTransition(async () => {
-      const result = await addResortAction(hit.path);
+      const result = await addToMyResortsAction(hit.path, hit.tracked_id);
       setAdding(null);
       if ("error" in result) {
         setStatus({ kind: "error", text: result.error });
         return;
       }
-      setStatus({ kind: "info", text: `${result.name} added. Its forecast is being scored now.` });
+      setStatus({ kind: "info", text: `${result.name ?? hit.name} is on your page.` });
       onQuery("");
       router.refresh();
     });
   }
 
+  if (isSignedIn === false) {
+    return (
+      <section className="card add-resort" aria-labelledby={`${inputId}-h`}>
+        <h2 id={`${inputId}-h`}>Build your own page</h2>
+        <p className="muted small">
+          Sign in with Google or Apple to pick your own resorts from 389 in the US and Canada. Your list is saved to
+          your account and only you see it.
+        </p>
+        <SignInButton mode="modal">
+          <button className="btn">Sign in to start</button>
+        </SignInButton>
+      </section>
+    );
+  }
+
   return (
     <section className="card add-resort" aria-labelledby={`${inputId}-h`}>
-      <h2 id={`${inputId}-h`}>Add a resort</h2>
+      <h2 id={`${inputId}-h`}>Add a resort to your page</h2>
       <p className="muted small">
-        Search 389 resorts in the US and Canada. Added resorts get the same 7-day forecast and scores.
-        {isSignedIn === false && " Sign in with Google or Apple to add one."}
+        Search 389 resorts in the US and Canada. Remove one with the ★ on its card.
       </p>
       <label htmlFor={inputId} className="sr-only">
         Resort name or state
@@ -107,18 +124,14 @@ export function AddResort({ units }: { units: string }) {
                   {h.region}, {h.country === "CA" ? "Canada" : "USA"} <PassTags passes={h.passes} compact />
                 </div>
               </div>
-              {h.tracked_id ? (
+              {h.tracked_id && mine.includes(h.tracked_id) ? (
                 <Link className="btn ghost" href={`/resorts/${h.tracked_id}?units=${units}`}>
-                  Tracked · view
+                  On your page · view
                 </Link>
-              ) : isSignedIn ? (
+              ) : (
                 <button className="btn" onClick={() => add(h)} disabled={adding !== null}>
                   {adding === h.path ? "Adding…" : "Add"}
                 </button>
-              ) : (
-                <SignInButton mode="modal">
-                  <button className="btn ghost">Sign in to add</button>
-                </SignInButton>
               )}
             </li>
           ))}
@@ -132,42 +145,39 @@ export function RemoveResort({
   id,
   name,
   units,
-  addedBy,
 }: {
   id: string;
   name: string;
   units: string;
-  addedBy: string | null;
 }) {
-  const { isSignedIn, userId } = useAuth();
+  const { isSignedIn } = useAuth();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  // The person who added the resort can remove it; admins are checked on the server.
+  // Stops tracking the resort for everyone, so only admins (checked on the server) see it.
   const [admin, setAdmin] = useState(false);
-  const mine = !!userId && userId === addedBy;
   useEffect(() => {
-    if (!isSignedIn || mine) return;
+    if (!isSignedIn) return;
     let live = true;
-    canRemoveAction(addedBy).then((ok) => live && setAdmin(ok));
+    canRemoveAction().then((ok) => live && setAdmin(ok));
     return () => {
       live = false;
     };
-  }, [isSignedIn, mine, addedBy]);
-  if (!isSignedIn || !(mine || admin)) return null;
+  }, [isSignedIn]);
+  if (!isSignedIn || !admin) return null;
   return (
     <div className="remove">
       <button
         className="btn ghost danger"
         disabled={pending}
         onClick={() => {
-          if (!window.confirm(`Remove ${name} from PowPred?`)) return;
+          if (!window.confirm(`Stop tracking ${name} for everyone?`)) return;
           startTransition(async () => {
             const result = await removeResortAction(id, units);
             if (result?.error) setError(result.error);
           });
         }}
       >
-        {pending ? "Removing…" : "Remove this resort"}
+        {pending ? "Removing…" : "Admin: stop tracking for everyone"}
       </button>
       {error && (
         <span className="status error" role="alert">

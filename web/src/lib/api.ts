@@ -172,10 +172,12 @@ const LIFE = { stale: 300, revalidate: 900, expire: 3600 };
 // When an upstream source failed, keep the result only briefly so it is retried.
 const DEGRADED_LIFE = { stale: 60, revalidate: 120, expire: 600 };
 
-export async function getCompare(): Promise<Compare> {
+/** Scores for the given resorts (ids unknown to the API are skipped). Pass ids sorted for better caching. */
+export async function getCompare(ids: string[]): Promise<Compare> {
   "use cache";
   cacheTag("compare");
-  const data = await get<Compare>("/compare?units=metric");
+  if (ids.length === 0) return { ranked_by: "week", resorts: [] };
+  const data = await get<Compare>(`/compare?units=metric&ids=${ids.map(encodeURIComponent).join(",")}`);
   cacheLife(data.resorts.some((r) => r.days.length === 0) ? DEGRADED_LIFE : LIFE);
   return data;
 }

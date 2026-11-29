@@ -118,9 +118,9 @@ async def compare(
     units: Units = "both",
 ):
     resorts = await registry.all_resorts()
-    resort_ids = [i.strip() for i in ids.split(",")] if ids else list(resorts)
-    for rid in resort_ids:
-        await _resort_or_404(rid)
+    # Unknown ids are skipped, so a stale id in someone's saved list doesn't break their page.
+    resort_ids = [i for i in dict.fromkeys(x.strip() for x in ids.split(","))] if ids else list(resorts)
+    resort_ids = [rid for rid in resort_ids if rid in resorts]
     scores = await asyncio.gather(*(service.score(rid) for rid in resort_ids))
     conds = await asyncio.gather(*(service.conditions(rid) for rid in resort_ids))
     cond_terrain = {rid: (c.get("runs_open_pct"), c.get("lifts_open_pct"), c.get("season_open_date"))

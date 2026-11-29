@@ -13,6 +13,7 @@ import { TREND_ARROW, trendOf } from "@/lib/trend";
 import { auth } from "@clerk/nextjs/server";
 import { getStars } from "@/lib/stars";
 import { StarButton } from "@/components/star";
+import { FEATURED } from "@/lib/featured";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -47,11 +48,13 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   const stateFilter = one(sp.state);
   const passFilter = parsePassFilter(one(sp.pass));
   const { userId } = await auth();
-  const mineOnly = !!userId && one(sp.view) === "mine";
+  const stars = userId ? await getStars(userId) : [];
+  // Signed out: the featured resorts. Signed in: your own page, or the featured ones on request.
+  const mineView = !!userId && one(sp.view) !== "featured";
+  const ids = mineView ? stars : FEATURED;
   let data;
-  let stars: string[] = [];
   try {
-    [data, stars] = await Promise.all([getCompare(), userId ? getStars(userId) : Promise.resolve([])]);
+    data = await getCompare([...ids].sort());
   } catch (e) {
     return (
       <>
@@ -64,23 +67,21 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   }
 
   const starred = new Set(stars);
-  const myCount = data.resorts.filter((r) => starred.has(r.resort_id)).length;
-  // "My resorts" narrows everything below, including the hero's best pick.
-  const pool = mineOnly ? data.resorts.filter((r) => starred.has(r.resort_id)) : data.resorts;
-  const localDate = data.resorts[0]?.local_date;
-  const first = data.resorts[0]?.days[0]?.date;
-  const last = data.resorts[0]?.days.at(-1)?.date;
+  const pool = data.resorts;
+  const localDate = pool[0]?.local_date;
+  const first = pool[0]?.days[0]?.date;
+  const last = pool[0]?.days.at(-1)?.date;
   const top = pool[0];
   const topBest = top?.days.find((d) => d.date === top.week.best_day);
   const snowiest = [...pool].sort((a, b) => weekSnow(b) - weekSnow(a))[0];
 
-  const allDates = [...new Set(data.resorts.flatMap((r) => r.days.map((d) => d.date)))].sort();
+  const allDates = [...new Set(pool.flatMap((r) => r.days.map((d) => d.date)))].sort();
   const statesOf = (r: CompareRow) => (r.state ?? "").split("/").map((x) => x.trim()).filter(Boolean);
-  const states = [...new Set(data.resorts.flatMap(statesOf))].sort();
+  const states = [...new Set(pool.flatMap(statesOf))].sort();
   const passKeys = (r: CompareRow): PassFilter[] =>
     r.passes && r.passes.length ? r.passes.map((p) => p.pass) : ["none"];
   const passCounts = { epic: 0, ikon: 0, none: 0 } as Record<PassFilter, number>;
-  data.resorts.forEach((r) => passKeys(r).forEach((k) => passCounts[k]++));
+  pool.forEach((r) => passKeys(r).forEach((k) => passCounts[k]++));
   const shown = pool
     .filter((r) => !stateFilter || statesOf(r).includes(stateFilter))
     .filter((r) => passFilter.length === 0 || passKeys(r).some((k) => passFilter.includes(k)))
@@ -94,7 +95,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         path="/"
         units={units}
         eyebrow={first && last ? `7-day ski forecast · ${monthDay(first)} – ${monthDay(last)}` : "7-day ski forecast"}
-        title="Where to ski this week"
+        title={mineView ? "Your resorts this week" : "Where to ski this week"}
       >
         <p className="hero-lede">
           Every day is scored from the day before: overnight snow lifts the next day, a warm day followed by a hard
@@ -103,7 +104,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         {top && (
           <div className="highlight">
             <div>
-              <div className="label">{mineOnly ? "Best of your resorts" : "Best this week"}</div>
+              <div className="label">{mineView ? "Best of your resorts" : "Best this week"}</div>
               <div className="big">
                 <Link href={`/resorts/${top.resort_id}?units=${units}`}>{top.name}</Link> · {top.week.score}
               </div>
@@ -123,7 +124,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
       </Hero>
 
       <main className="container body">
-        {data.resorts.some((r) => r.starts_tomorrow) && (
+        {pool.some((r) => r.starts_tomorrow) && (
           <p className="note" style={{ margin: "0 2px 12px", color: "var(--hero-ink-2)" }}>
             Today&apos;s ski day is over, so the week starts tomorrow. Tonight&apos;s weather is already counted.
           </p>
@@ -139,14 +140,14 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
           states={states}
           shown={shown.length}
           total={pool.length}
-          view={mineOnly ? "mine" : ""}
+          view={mineView ? "" : "featured"}
           signedIn={!!userId}
-          myCount={myCount}
-          allCount={data.resorts.length}
+          myCount={mineView ? pool.length : stars.length}
+          featuredCount={FEATURED.length}
         />
-        {mineOnly && myCount === 0 ? (
+        {mineView && pool.length === 0 ? (
           <div className="card empty">
-            Your list is empty. Tap the ☆ on any resort to add it to My resorts.
+            Your page is empty. Search below to add resorts, or switch Show to Featured.
           </div>
         ) : shown.length === 0 ? (
           <div className="card empty">
@@ -172,7 +173,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
           Score 50+ is skiable. ▲/▼ show a rise or fall of 3+ points from the day before; the badge shows the direction
           of the whole week. Week score = 40% best day + 40% average + 20% share of days scoring 70+.
         </p>
-        <AddResort units={units} />
+        <AddResort units={units} mine={stars} />
       </main>
     </>
   );

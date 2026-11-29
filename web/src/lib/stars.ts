@@ -1,17 +1,23 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { clerkClient } from "@clerk/nextjs/server";
+import { createClerkClient } from "@clerk/nextjs/server";
+import { FEATURED } from "./featured";
 
-// Each person's starred resorts live in their Clerk account (private metadata),
-// so no database is needed. Reads are cached per user and refreshed on change.
+// Each person's own resort list ("My resorts") lives in their Clerk account
+// (private metadata), so no database is needed. Until someone changes it, their
+// list is the featured resorts. Reads are cached per user and refreshed on change.
 
 export const MAX_STARS = 50;
+
+// A plain backend client: Clerk's request-aware clerkClient() reads request headers,
+// which isn't allowed inside "use cache" and made every cached read come back empty.
+const clerk = () => createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
 
 export const starsTag = (userId: string) => `stars-${userId}`;
 
 function parse(meta: unknown): string[] {
   const s = (meta as { starred?: unknown } | undefined)?.starred;
-  return Array.isArray(s) ? s.filter((x): x is string => typeof x === "string") : [];
+  return Array.isArray(s) ? s.filter((x): x is string => typeof x === "string") : [...FEATURED];
 }
 
 export async function getStars(userId: string): Promise<string[]> {
@@ -19,16 +25,17 @@ export async function getStars(userId: string): Promise<string[]> {
   cacheTag(starsTag(userId));
   cacheLife("hours");
   try {
-    const user = await (await clerkClient()).users.getUser(userId);
+    const user = await clerk().users.getUser(userId);
     return parse(user.privateMetadata);
-  } catch {
-    return [];
+  } catch (e) {
+    console.error("Reading saved resorts failed", e);
+    return [...FEATURED];
   }
 }
 
 /** Star or unstar a resort; returns the new list. Reads fresh, not cached, before writing. */
 export async function setStar(userId: string, resortId: string, on: boolean): Promise<string[]> {
-  const client = await clerkClient();
+  const client = clerk();
   const current = parse((await client.users.getUser(userId)).privateMetadata);
   const next = on ? [...new Set([...current, resortId])].slice(-MAX_STARS) : current.filter((id) => id !== resortId);
   await client.users.updateUserMetadata(userId, { privateMetadata: { starred: next } });
