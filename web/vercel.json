@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "weekly-email": {
+      "schedule": "37 18 * * 4",
+      "timezone": "America/New_York",
+      "path": "/api/jobs/weekly-email",
+      "requestMethod": "POST"
+    },
+    "powder-alerts": {
+      "schedule": "13 17 * * *",
+      "timezone": "America/New_York",
+      "path": "/api/jobs/powder-alerts",
+      "requestMethod": "POST"
+    }
+  }
+}

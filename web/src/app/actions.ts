@@ -6,6 +6,7 @@ import { addResort, removeResort } from "@/lib/api";
 import { auth } from "@clerk/nextjs/server";
 import { getWriter } from "@/lib/auth";
 import { setStar, starsTag } from "@/lib/stars";
+import { setEmailUpdates } from "@/lib/email/jobs";
 
 // Adding and removing resorts needs a signed-in user. The API also checks that the
 // request comes from this app (write key) and that only the person who added a
@@ -81,6 +82,19 @@ export async function toggleStarAction(resortId: string, on: boolean): Promise<{
   if (!userId) return { error: "Sign in to save resorts." };
   try {
     await setStar(userId, resortId, !!on);
+  } catch {
+    return { error: "Couldn't save. Try again." };
+  }
+  updateTag(starsTag(userId));
+  return { ok: true };
+}
+
+/** Turn the signed-in user's email updates on or off. */
+export async function setEmailUpdatesAction(on: boolean): Promise<{ ok: true } | { error: string }> {
+  const { userId } = await auth();
+  if (!userId) return { error: "Sign in first." };
+  try {
+    await setEmailUpdates(userId, !!on);
   } catch {
     return { error: "Couldn't save. Try again." };
   }

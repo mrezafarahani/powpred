@@ -41,3 +41,16 @@ export async function setStar(userId: string, resortId: string, on: boolean): Pr
   await client.users.updateUserMetadata(userId, { privateMetadata: { starred: next } });
   return next;
 }
+
+/** Whether the user gets update emails (on unless they turned it off). Cached with their list. */
+export async function getEmailPref(userId: string): Promise<boolean> {
+  "use cache";
+  cacheTag(starsTag(userId));
+  cacheLife("hours");
+  try {
+    const user = await clerk().users.getUser(userId);
+    return (user.privateMetadata as { emailUpdates?: unknown }).emailUpdates !== false;
+  } catch {
+    return true;
+  }
+}

@@ -11,7 +11,8 @@ import { SORTS, parsePassFilter, type PassFilter, type SortKey } from "@/lib/sor
 import { Bar, PassTags } from "@/components/ui";
 import { TREND_ARROW, trendOf } from "@/lib/trend";
 import { auth } from "@clerk/nextjs/server";
-import { getStars } from "@/lib/stars";
+import { getEmailPref, getStars } from "@/lib/stars";
+import { EmailToggle } from "@/components/email-toggle";
 import { StarButton } from "@/components/star";
 import { ShareButton } from "@/components/share";
 import { shareLine } from "@/lib/share-text";
@@ -51,7 +52,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   const stateFilter = one(sp.state);
   const passFilter = parsePassFilter(one(sp.pass));
   const { userId } = await auth();
-  const stars = userId ? await getStars(userId) : [];
+  const [stars, emailOn] = userId ? await Promise.all([getStars(userId), getEmailPref(userId)]) : [[], false];
   // Signed out: the featured resorts. Signed in: your own page, or the featured ones on request.
   const mineView = !!userId && one(sp.view) !== "featured";
   const ids = mineView ? stars : FEATURED;
@@ -177,6 +178,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
           of the whole week. Week score = 40% best day + 40% average + 20% share of days scoring 70+.
         </p>
         <AddResort units={units} mine={stars} />
+        {userId && <EmailToggle on={emailOn} />}
       </main>
     </>
   );

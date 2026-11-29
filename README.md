@@ -180,3 +180,12 @@ The web app uses [Clerk](https://clerk.com) (installed from the Vercel Marketpla
 ## Webcams
 
 `GET /resorts/{id}/webcams` returns each resort's cameras with their latest snapshot, read from the resort's OnTheSnow webcams page (refreshed about hourly, cached 15 minutes). Cameras with no photo in 24 hours are marked `stale`. The resort page shows the newest photo behind its header and next to Today's score, plus a "Live cams" grid that opens each photo full size. YouTube live streams play in the page; other live players open on their own site.
+
+## Emails
+
+Signed-in users get emails about the resorts on their page unless they turn them off (switch on the home page, or the unsubscribe link in every email):
+
+- **Weekly outlook**: Thursdays 6:37 pm Eastern (`weekly-email` schedule).
+- **Powder alert**: when one of their resorts is forecast 6″+ of new snow in the next 3 days; at most one alert a day and one per resort and day (`powder-alerts`, daily 5:13 pm Eastern).
+
+Jobs live in `web/src/app/api/jobs/*` and run from `web/vercel.json` schedules; they require `CRON_SECRET`, which Vercel sends. Email goes through Resend (`RESEND_API_KEY`, from `EMAIL_FROM`, default `PowPred <updates@powpred.app>`). Settings and send history are kept in each user's Clerk private metadata. Unsubscribe links are signed with `EMAIL_LINK_SECRET`.
