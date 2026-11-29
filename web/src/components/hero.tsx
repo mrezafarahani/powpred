@@ -27,6 +27,7 @@ export function Hero({
   title,
   children,
   back,
+  photo,
 }: {
   path: string;
   units: Units;
@@ -34,9 +35,18 @@ export function Hero({
   title: React.ReactNode;
   children?: React.ReactNode;
   back?: boolean;
+  /** A current webcam photo shown behind the header, with its caption. */
+  photo?: { src: string; caption: string };
 }) {
   return (
-    <header className="hero">
+    <header className={`hero${photo ? " has-photo" : ""}`}>
+      {photo && (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- hotlinked webcam snapshot */}
+          <img className="hero-photo" src={photo.src} alt="" fetchPriority="high" />
+          <span className="hero-photo-cap">{photo.caption}</span>
+        </>
+      )}
       <div className="hero-inner container">
         <div className="hero-bar">
           <Link href={`/?units=${units}`} className="brand">

@@ -434,3 +434,14 @@ def test_write_endpoints_need_the_write_key(monkeypatch):
     monkeypatch.delenv("POWPRED_WRITE_KEY")
     monkeypatch.setenv("VERCEL", "1")
     assert client.post("/resorts", json={"path": "utah/alta"}).status_code == 503
+
+
+def test_onthesnow_webcams_parse():
+    from pathlib import Path
+    from app.sources.onthesnow import parse_webcams
+    cams = parse_webcams((Path(__file__).parent / "fixtures" / "onthesnow_webcams_mammoth.html").read_text())
+    assert len(cams) == 14  # articles on the page are left out
+    assert cams[0]["featured"] and cams[0]["title"].startswith("Mammoth Mountain - Village")
+    assert all(c["image"].startswith("https://ots-webcams.s3.amazonaws.com/") for c in cams)
+    assert any(c["video"] == "https://www.youtube.com/embed/aMBfWuXeVZ4" for c in cams)
+    assert len({c["id"] for c in cams}) == 14

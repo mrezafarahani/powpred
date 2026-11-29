@@ -336,3 +336,30 @@ footer { color: var(--text-2); font-size: 0.8rem; padding: 24px 0 40px; border-t
 .rc-star { position: absolute; top: 12px; right: 10px; }
 .hero .star { color: var(--hero-ink-2); background: var(--glass); border: 1px solid var(--glass-border); }
 .hero .star.on { color: #ffc940; }
+
+/* Webcams */
+.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.hero.has-photo::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(8, 18, 32, 0.78) 0%, rgba(8, 18, 32, 0.55) 45%, rgba(8, 18, 32, 0.82) 100%); }
+.hero-photo-cap { position: absolute; right: 16px; bottom: 64px; z-index: 2; font-size: 0.72rem; color: var(--hero-ink-2); background: rgba(0, 0, 0, 0.35); padding: 2px 8px; border-radius: 999px; }
+.today-cam { margin: 10px 0 0; }
+.today-cam img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--surface-2); }
+.today-cam figcaption { font-size: 0.72rem; color: var(--text-2); margin-top: 4px; }
+.cams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.cam { display: block; text-align: left; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: zoom-in; }
+.cam-img { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+.cam-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s ease; }
+.cam:hover .cam-img img { transform: scale(1.03); }
+.cam:focus-visible .cam-img { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cam-age { position: absolute; right: 8px; bottom: 8px; font-size: 0.72rem; font-weight: 600; color: #fff; background: rgba(0, 0, 0, 0.6); padding: 2px 7px; border-radius: 6px; }
+.cam-title { display: block; font-size: 0.86rem; font-weight: 700; margin-top: 6px; }
+.cam-dialog { padding: 0; border: 0; border-radius: 12px; background: #0b121b; color: #e8eef5; width: min(1200px, 96vw); max-height: 94vh; }
+.cam-dialog::backdrop { background: rgba(4, 8, 14, 0.85); }
+.cam-dialog figure { margin: 0; }
+.cam-dialog img, .cam-dialog iframe { display: block; width: 100%; max-height: calc(94vh - 56px); object-fit: contain; background: #000; border: 0; }
+.cam-dialog iframe { aspect-ratio: 16 / 9; height: auto; }
+.cam-dialog figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; font-size: 0.88rem; flex-wrap: wrap; }
+.cam-nav { display: inline-flex; align-items: center; gap: 8px; }
+.cam-nav button { font: inherit; background: rgba(255, 255, 255, 0.1); color: inherit; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; width: 34px; height: 34px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .cam-img img { transition: none; } }
+@media (max-width: 640px) { .hero-photo-cap { bottom: 48px; } }
+.cam-dialog a { color: #9cc8f5; }

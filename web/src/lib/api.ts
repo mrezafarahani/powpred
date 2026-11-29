@@ -260,3 +260,30 @@ export async function removeResort(id: string, w: Writer): Promise<{ ok: true } 
   if (!res.ok) return { error: await detail(res) };
   return { ok: true };
 }
+
+
+export type Webcam = {
+  id: string;
+  title: string;
+  taken_at: string | null;
+  image: string;
+  thumbnail: string;
+  featured: boolean;
+  video: string | null;
+  age_hours: number | null;
+  stale: boolean;
+};
+export type Webcams = { source: string | null; source_url: string | null; webcams: Webcam[] };
+
+/** Latest webcam snapshots for a resort; null if they can't be loaded (cameras are optional). */
+export async function getWebcams(id: string): Promise<Webcams | null> {
+  "use cache";
+  cacheTag(`resort-${id}`);
+  // OnTheSnow refreshes snapshots about hourly.
+  cacheLife({ stale: 300, revalidate: 900, expire: 3600 });
+  try {
+    return await get<Webcams>(`/resorts/${encodeURIComponent(id)}/webcams`);
+  } catch {
+    return null;
+  }
+}

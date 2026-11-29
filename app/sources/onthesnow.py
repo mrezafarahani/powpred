@@ -167,3 +167,44 @@ async def lookup(path: str) -> dict:
     r = await client().get(f"{BASE_URL}/{path}/skireport")
     r.raise_for_status()
     return parse_metadata(r.text, path.split("/")[-1])
+
+
+# ---------------------------------------------------------------------------
+# Webcams. OnTheSnow republishes each resort's cameras as hourly snapshots.
+
+_CAM_START = '{"uuid":"'
+
+
+def parse_webcams(html: str) -> list[dict]:
+    """Webcams from a resort's /webcams page, one entry per camera."""
+    payload = _rsc_payload(html)
+    decoder = json.JSONDecoder()
+    cams: dict[str, dict] = {}
+    i = payload.find(_CAM_START)
+    while i != -1:
+        try:
+            obj, _ = decoder.raw_decode(payload, i)
+        except json.JSONDecodeError:
+            obj = None
+        # Articles share the shape; only cameras carry a webcamType and a snapshot time.
+        if (isinstance(obj, dict) and "webcamType" in obj and obj.get("date") and obj.get("thumbnail")
+                and obj.get("image") and obj.get("uuid") not in cams):
+            video = obj.get("videoStream")
+            cams[obj["uuid"]] = {
+                "id": obj["uuid"],
+                "title": (obj.get("title") or "Webcam").strip(),
+                "taken_at": obj.get("date"),
+                "image": obj["image"],
+                "thumbnail": obj["thumbnail"],
+                "featured": bool(obj.get("isFeatured")),
+                "video": video if isinstance(video, str) and video.startswith("https://") else None,
+                "sort": obj.get("sort") if isinstance(obj.get("sort"), int) else 999,
+            }
+        i = payload.find(_CAM_START, i + 1)
+    return sorted(cams.values(), key=lambda c: (not c["featured"], c["sort"]))
+
+
+async def webcams(path: str) -> list[dict]:
+    r = await client().get(f"{BASE_URL}/{path}/webcams")
+    r.raise_for_status()
+    return parse_webcams(r.text)

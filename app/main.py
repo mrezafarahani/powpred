@@ -1,6 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import Literal
 
 import hmac
@@ -15,7 +15,8 @@ from . import registry
 from .config import passes as passes_config
 from .config import passes_for
 from .registry import RegistryError
-from .http import close
+from .http import cached, close
+from .sources import onthesnow
 from .units import convert
 
 Units = Literal["metric", "imperial", "both"]
@@ -158,6 +159,29 @@ async def compare(
         row["rank"] = i
     return convert({"ranked_by": f"day {on}" if on else "week", "pass_season": passes_config()["season"],
                     "resorts": rows}, units)
+
+
+@app.get("/resorts/{resort_id}/webcams")
+async def resort_webcams(resort_id: str):
+    """Latest webcam snapshots (via OnTheSnow). `stale` cameras haven't sent a photo in 24 hours."""
+    r = await _resort_or_404(resort_id)
+    path = r.get("sources", {}).get("onthesnow")
+    if not path:
+        return {"source": None, "source_url": None, "webcams": []}
+    try:
+        cams = await cached(f"webcams:{path}", 900, lambda: onthesnow.webcams(path))
+    except Exception as e:  # noqa: BLE001 - cameras are optional
+        raise HTTPException(502, f"Webcams unavailable: {e}") from None
+    now = datetime.now(timezone.utc)
+    out = []
+    for c in cams:
+        try:
+            age_h = (now - datetime.fromisoformat(c["taken_at"])).total_seconds() / 3600
+        except (TypeError, ValueError):
+            age_h = None
+        out.append({**c, "age_hours": None if age_h is None else round(age_h, 2),
+                    "stale": age_h is None or age_h > 24})
+    return {"source": "OnTheSnow", "source_url": f"{onthesnow.BASE_URL}/{path}/webcams", "webcams": out}
 
 
 # --- catalog: search and add resorts --------------------------------------

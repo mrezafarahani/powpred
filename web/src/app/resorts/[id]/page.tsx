@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { ApiError, getResortDetail, type DayScore, type ForecastDay } from "@/lib/api";
+import { ApiError, getResortDetail, getWebcams, type DayScore, type ForecastDay } from "@/lib/api";
+import { camAge, camTitle, freshCams } from "@/lib/webcams";
+import { WebcamGrid } from "@/components/webcams";
 import {
   dayName,
   depth,
@@ -63,6 +65,7 @@ async function Detail({
   const { userId } = await auth();
   let data;
   let stars: string[] = [];
+  const camsPromise = getWebcams(id);
   try {
     [data, stars] = await Promise.all([getResortDetail(id), userId ? getStars(userId) : Promise.resolve([])]);
   } catch (e) {
@@ -87,6 +90,17 @@ async function Detail({
   const weekSnow = score.days.reduce((s, d) => s + (d.new_snow_cm ?? 0), 0);
   const best = score.days.find((d) => d.date === score.week.best_day);
   const trend = trendOf(score.days.map((d) => d.score));
+  const camData = await camsPromise;
+  const fresh = freshCams(camData?.webcams);
+  const cams = fresh.map((c) => ({
+    id: c.id,
+    title: camTitle(c.title, resort.name),
+    age: camAge(c.age_hours),
+    image: c.image,
+    thumbnail: c.thumbnail,
+    video: c.video,
+  }));
+  const lead = cams[0];
 
   return (
     <>
@@ -96,6 +110,7 @@ async function Detail({
         back
         eyebrow={`${resort.state} · ${elevation(resort.elevation_m.base, units)} → ${elevation(resort.elevation_m.summit, units)}`}
         title={resort.name}
+        photo={lead ? { src: lead.image, caption: `${lead.title} · ${lead.age}` } : undefined}
       >
         <div className="hero-passes">
           <PassTags passes={resort.passes} />
@@ -134,6 +149,15 @@ async function Detail({
               <span className={`chip ${levelClass(score.today.score)}`}>{score.today.label}</span>
             </div>
             <div className="s">{score.today.surface ?? "—"}</div>
+            {lead && (
+              <figure className="today-cam">
+                {/* eslint-disable-next-line @next/next/no-img-element -- hotlinked webcam snapshot */}
+                <img src={lead.thumbnail} alt={`${lead.title} webcam`} loading="lazy" />
+                <figcaption>
+                  {lead.title} · {lead.age}
+                </figcaption>
+              </figure>
+            )}
           </div>
           <div className="stat-tile">
             <div className="k"><Layers size={14} /> Snow depth</div>
@@ -195,6 +219,18 @@ async function Detail({
           a cold night refreezes the snow and takes points away; grooming and skier traffic move the surface back
           toward packed powder. Surface and temperatures are at mid-mountain; new snow is 4 pm to 4 pm.
         </p>
+
+        {cams.length > 0 && (
+          <>
+            <div className="section-head">
+              <h2>Live cams</h2>
+              <span className="muted small">
+                {cams.length} camera{cams.length === 1 ? "" : "s"} · newest {cams[0].age}
+              </span>
+            </div>
+            <WebcamGrid cams={cams} sourceUrl={camData?.source_url ?? null} hidden={(camData?.webcams.length ?? 0) - fresh.length} />
+          </>
+        )}
 
         <div className="section-head">
           <h2>Why today scores {score.today.score ?? "–"}</h2>

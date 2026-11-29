@@ -176,3 +176,7 @@ The web app uses [Clerk](https://clerk.com) (installed from the Vercel Marketpla
 - Signed in, the home page is the user's own list ("My resorts"), which starts as a copy of the featured list. Users add resorts by search and remove them with the ★. The list is saved in the user's Clerk account (private metadata), so it follows them across devices and only they see it.
 - Adding a resort nobody tracks yet also adds it to the shared forecasts (at most 80). Stopping tracking for everyone is admin-only: admins are the verified emails in `POWPRED_ADMIN_EMAILS` on the web project.
 - The API only accepts `POST /resorts` and `DELETE /resorts/{id}` with the `X-PowPred-Write-Key` header matching `POWPRED_WRITE_KEY`, which is set on both Vercel projects. Without the variable, writes work locally and are turned off on Vercel.
+
+## Webcams
+
+`GET /resorts/{id}/webcams` returns each resort's cameras with their latest snapshot, read from the resort's OnTheSnow webcams page (refreshed about hourly, cached 15 minutes). Cameras with no photo in 24 hours are marked `stale`. The resort page shows the newest photo behind its header and next to Today's score, plus a "Live cams" grid that opens each photo full size. YouTube live streams play in the page; other live players open on their own site.
