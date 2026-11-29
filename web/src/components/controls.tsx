@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
 import { PASS_OPTIONS, SORTS, type PassFilter, type SortKey } from "@/lib/sorts";
 
-type Filters = { sort: SortKey; day: string; state: string; pass: PassFilter[] };
+type Filters = { sort: SortKey; day: string; state: string; pass: PassFilter[]; view: string };
 
 export function Controls({
   units,
@@ -17,7 +17,14 @@ export function Controls({
   passCounts,
   shown,
   total,
+  view,
+  signedIn,
+  myCount,
+  allCount,
 }: Filters & {
+  signedIn: boolean;
+  myCount: number;
+  allCount: number;
   units: string;
   days: { value: string; label: string }[];
   states: string[];
@@ -28,7 +35,7 @@ export function Controls({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   // Show the new choices immediately while the filtered page loads.
-  const [shownFilters, setShownFilters] = useOptimistic<Filters>({ sort, day, state, pass });
+  const [shownFilters, setShownFilters] = useOptimistic<Filters>({ sort, day, state, pass, view });
 
   function go(next: Partial<Filters>) {
     const v = { ...shownFilters, ...next };
@@ -37,6 +44,7 @@ export function Controls({
     if (v.day) p.set("day", v.day);
     if (v.state) p.set("state", v.state);
     if (v.pass.length) p.set("pass", v.pass.join(","));
+    if (v.view) p.set("view", v.view);
     startTransition(() => {
       setShownFilters(v);
       router.replace(`/?${p.toString()}`, { scroll: false });
@@ -56,6 +64,15 @@ export function Controls({
 
   return (
     <form className="controls" aria-busy={pending} onSubmit={(e) => e.preventDefault()}>
+      {signedIn && (
+        <label>
+          Show
+          <select value={f.view} onChange={(e) => go({ view: e.target.value })}>
+            <option value="">All resorts ({allCount})</option>
+            <option value="mine">My resorts ({myCount})</option>
+          </select>
+        </label>
+      )}
       <label>
         Sort by
         <select value={f.sort} onChange={(e) => go({ sort: e.target.value as SortKey })}>

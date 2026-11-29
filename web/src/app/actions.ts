@@ -3,7 +3,9 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { addResort, removeResort } from "@/lib/api";
+import { auth } from "@clerk/nextjs/server";
 import { getWriter } from "@/lib/auth";
+import { setStar, starsTag } from "@/lib/stars";
 
 // Adding and removing resorts needs a signed-in user. The API also checks that the
 // request comes from this app (write key) and that only the person who added a
@@ -41,4 +43,18 @@ export async function removeResortAction(id: string, units: string): Promise<{ e
 export async function canRemoveAction(addedBy: string | null): Promise<boolean> {
   const writer = await getWriter();
   return !!writer && (writer.admin || (!!addedBy && writer.userId === addedBy));
+}
+
+/** Star or unstar a resort for the signed-in user ("My resorts"). */
+export async function toggleStarAction(resortId: string, on: boolean): Promise<{ error: string } | { ok: true }> {
+  if (typeof resortId !== "string" || !ID_RE.test(resortId)) return { error: "Invalid resort." };
+  const { userId } = await auth();
+  if (!userId) return { error: "Sign in to save resorts." };
+  try {
+    await setStar(userId, resortId, !!on);
+  } catch {
+    return { error: "Couldn't save. Try again." };
+  }
+  updateTag(starsTag(userId));
+  return { ok: true };
 }

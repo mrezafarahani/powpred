@@ -20,6 +20,9 @@ import {
 import { Bar, ErrorCard, PassTags, ScoreChip, levelClass } from "@/components/ui";
 import { Hero } from "@/components/hero";
 import { RemoveResort } from "@/components/add-resort";
+import { StarButton } from "@/components/star";
+import { auth } from "@clerk/nextjs/server";
+import { getStars } from "@/lib/stars";
 import { TREND_ARROW, trendOf } from "@/lib/trend";
 import { DayIcon, Layers, Lift, Snowflake, Thermo, Trail, Wind, dayKind } from "@/components/icons";
 
@@ -57,9 +60,11 @@ async function Detail({
   const { id } = await params;
   if (!/^[a-z0-9-]{1,80}$/.test(id)) notFound();
   const units = parseUnits((await searchParams).units);
+  const { userId } = await auth();
   let data;
+  let stars: string[] = [];
   try {
-    data = await getResortDetail(id);
+    [data, stars] = await Promise.all([getResortDetail(id), userId ? getStars(userId) : Promise.resolve([])]);
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) notFound();
     return (
@@ -94,6 +99,7 @@ async function Detail({
       >
         <div className="hero-passes">
           <PassTags passes={resort.passes} />
+          <StarButton resortId={resort.id} name={resort.name} starred={stars.includes(resort.id)} />
         </div>
         <div className="highlight">
           <div>

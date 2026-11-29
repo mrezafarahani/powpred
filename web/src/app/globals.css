@@ -189,7 +189,7 @@ a { color: var(--accent); }
 .pass-ikon { background: var(--pass-ikon-bg); color: var(--pass-ikon-ink); border-color: transparent; }
 .pass-none { background: transparent; color: var(--text-2); }
 .rc-passes { margin-top: 4px; }
-.hero-passes { margin: -6px 0 14px; }
+.hero-passes { margin: -6px 0 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .hero-passes .pass-none { color: var(--hero-ink-2); border-color: var(--glass-border); }
 
 /* sort & filter */
@@ -323,3 +323,15 @@ footer { color: var(--text-2); font-size: 0.8rem; padding: 24px 0 40px; border-t
 .account-slot { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; }
 .signin { font: inherit; font-size: 0.82rem; font-weight: 700; padding: 6px 14px; border-radius: 999px; cursor: pointer; background: var(--glass); color: var(--hero-ink); border: 1px solid var(--glass-border); }
 .signin:hover { background: #ffffff; color: #0d1d31; }
+
+/* My resorts stars */
+.rc-wrap { position: relative; display: flex; flex-direction: column; }
+.rc-wrap > .resort-card { flex: 1; }
+.rc-wrap .week { margin-right: 34px; }
+.star { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 999px; border: 0; background: transparent; color: var(--text-2); cursor: pointer; padding: 0; }
+.star:hover { color: #d99a00; background: color-mix(in srgb, #d99a00 12%, transparent); }
+.star.on { color: #d99a00; }
+.star.err { color: #b3261e; }
+.rc-star { position: absolute; top: 12px; right: 10px; }
+.hero .star { color: var(--hero-ink-2); background: var(--glass); border: 1px solid var(--glass-border); }
+.hero .star.on { color: #ffc940; }

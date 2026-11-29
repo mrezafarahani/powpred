@@ -10,6 +10,9 @@ import { Controls } from "@/components/controls";
 import { SORTS, parsePassFilter, type PassFilter, type SortKey } from "@/lib/sorts";
 import { Bar, PassTags } from "@/components/ui";
 import { TREND_ARROW, trendOf } from "@/lib/trend";
+import { auth } from "@clerk/nextjs/server";
+import { getStars } from "@/lib/stars";
+import { StarButton } from "@/components/star";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -43,9 +46,12 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   const dayFilter = one(sp.day);
   const stateFilter = one(sp.state);
   const passFilter = parsePassFilter(one(sp.pass));
+  const { userId } = await auth();
+  const mineOnly = !!userId && one(sp.view) === "mine";
   let data;
+  let stars: string[] = [];
   try {
-    data = await getCompare();
+    [data, stars] = await Promise.all([getCompare(), userId ? getStars(userId) : Promise.resolve([])]);
   } catch (e) {
     return (
       <>
@@ -57,12 +63,16 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
     );
   }
 
+  const starred = new Set(stars);
+  const myCount = data.resorts.filter((r) => starred.has(r.resort_id)).length;
+  // "My resorts" narrows everything below, including the hero's best pick.
+  const pool = mineOnly ? data.resorts.filter((r) => starred.has(r.resort_id)) : data.resorts;
   const localDate = data.resorts[0]?.local_date;
   const first = data.resorts[0]?.days[0]?.date;
   const last = data.resorts[0]?.days.at(-1)?.date;
-  const top = data.resorts[0];
+  const top = pool[0];
   const topBest = top?.days.find((d) => d.date === top.week.best_day);
-  const snowiest = [...data.resorts].sort((a, b) => weekSnow(b) - weekSnow(a))[0];
+  const snowiest = [...pool].sort((a, b) => weekSnow(b) - weekSnow(a))[0];
 
   const allDates = [...new Set(data.resorts.flatMap((r) => r.days.map((d) => d.date)))].sort();
   const statesOf = (r: CompareRow) => (r.state ?? "").split("/").map((x) => x.trim()).filter(Boolean);
@@ -71,7 +81,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
     r.passes && r.passes.length ? r.passes.map((p) => p.pass) : ["none"];
   const passCounts = { epic: 0, ikon: 0, none: 0 } as Record<PassFilter, number>;
   data.resorts.forEach((r) => passKeys(r).forEach((k) => passCounts[k]++));
-  const shown = data.resorts
+  const shown = pool
     .filter((r) => !stateFilter || statesOf(r).includes(stateFilter))
     .filter((r) => passFilter.length === 0 || passKeys(r).some((k) => passFilter.includes(k)))
     .filter((r) => !dayFilter || (r.days.find((d) => d.date === dayFilter)?.score ?? 0) >= 50)
@@ -93,7 +103,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
         {top && (
           <div className="highlight">
             <div>
-              <div className="label">Best this week</div>
+              <div className="label">{mineOnly ? "Best of your resorts" : "Best this week"}</div>
               <div className="big">
                 <Link href={`/resorts/${top.resort_id}?units=${units}`}>{top.name}</Link> · {top.week.score}
               </div>
@@ -128,9 +138,17 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
           days={allDates.map((d) => ({ value: d, label: `${dayName(d, localDate)} ${monthDay(d)}` }))}
           states={states}
           shown={shown.length}
-          total={data.resorts.length}
+          total={pool.length}
+          view={mineOnly ? "mine" : ""}
+          signedIn={!!userId}
+          myCount={myCount}
+          allCount={data.resorts.length}
         />
-        {shown.length === 0 ? (
+        {mineOnly && myCount === 0 ? (
+          <div className="card empty">
+            Your list is empty. Tap the ☆ on any resort to add it to My resorts.
+          </div>
+        ) : shown.length === 0 ? (
           <div className="card empty">
             No resorts match{dayLabel ? ` — none score 50+ on ${dayLabel}` : ""}. Try another day or clear the filters.
           </div>
@@ -144,6 +162,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
                 units={units}
                 localDate={localDate}
                 highlight={dayFilter}
+                starred={starred.has(r.resort_id)}
               />
             ))}
           </div>
@@ -165,17 +184,20 @@ function ResortCard({
   units,
   localDate,
   highlight,
+  starred,
 }: {
   r: CompareRow;
   position: number;
   units: Units;
   localDate?: string;
   highlight?: string;
+  starred: boolean;
 }) {
   const total = weekSnow(r);
   const trend = trendOf(r.days.map((d) => d.score));
   const notOpen = r.season_open_date && localDate && r.season_open_date.slice(0, 10) > localDate;
   return (
+    <div className="rc-wrap">
     <Link href={`/resorts/${r.resort_id}?units=${units}`} className="card resort-card">
       <div className="rc-top">
         <div className={`rank${position === 1 ? " first" : ""}`}>{position}</div>
@@ -235,6 +257,8 @@ function ResortCard({
         ))}
       </div>
     </Link>
+    <StarButton resortId={r.resort_id} name={r.name} starred={starred} className="rc-star" />
+    </div>
   );
 }
 

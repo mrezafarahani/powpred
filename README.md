@@ -173,5 +173,6 @@ list means no major pass. Update the file when the passes announce a new season.
 The web app uses [Clerk](https://clerk.com) (installed from the Vercel Marketplace) for Google and Apple sign-in. No database is needed: Clerk holds the accounts.
 
 - Viewing is public. Adding a resort needs a signed-in user.
+- Signed-in users can star resorts (☆ on each card and resort page) and switch the home page to **Show: My resorts**. Stars are saved in the user's Clerk account (private metadata), so they follow the user across devices.
 - A resort can be removed by the person who added it, or by an admin. Admins are the verified emails in `POWPRED_ADMIN_EMAILS` (comma separated) on the web project.
 - The API only accepts `POST /resorts` and `DELETE /resorts/{id}` with the `X-PowPred-Write-Key` header matching `POWPRED_WRITE_KEY`, which is set on both Vercel projects. Without the variable, writes work locally and are turned off on Vercel.
