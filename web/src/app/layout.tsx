@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
       <body>
-        {children}
+        <ClerkProvider>{children}</ClerkProvider>
         <footer>
           <div className="container">
             Conditions from resort reports (Mammoth feed, OnTheSnow) and USDA SNOTEL. Forecasts from Open-Meteo

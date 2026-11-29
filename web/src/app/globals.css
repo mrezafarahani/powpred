@@ -317,3 +317,9 @@ footer { color: var(--text-2); font-size: 0.8rem; padding: 24px 0 40px; border-t
   .bars { grid-template-columns: max-content 1fr 34px; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Sign in */
+.hero-actions { display: inline-flex; align-items: center; gap: 10px; }
+.account-slot { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; }
+.signin { font: inherit; font-size: 0.82rem; font-weight: 700; padding: 6px 14px; border-radius: 999px; cursor: pointer; background: var(--glass); color: var(--hero-ink); border: 1px solid var(--glass-border); }
+.signin:hover { background: #ffffff; color: #0d1d31; }

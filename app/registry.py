@@ -132,7 +132,7 @@ async def _nearest_snotel(state: str, lat: float, lon: float) -> str | None:
     return best[1] if best else None
 
 
-async def add(path: str) -> dict:
+async def add(path: str, added_by: str | None = None) -> dict:
     if os.environ.get("VERCEL") and kv.backend() == "file":
         # Files on Vercel only live as long as one function instance.
         raise RegistryError(503, "Adding resorts needs the Vercel Blob store, which isn't connected to this project.")
@@ -165,14 +165,23 @@ async def add(path: str) -> dict:
         "sources": sources,
         "added_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+    if added_by:
+        resort["added_by"] = added_by  # sign-in user id from the web app
     await kv.put(resort_id, resort)
     _invalidate()
     return {**resort, "id": resort_id, "custom": True}
 
 
-async def remove(resort_id: str) -> None:
+async def remove(resort_id: str, user: str | None = None, admin: bool = True) -> None:
+    """Remove an added resort. Non-admins may only remove resorts they added themselves."""
     if resort_id in builtin_resorts():
         raise RegistryError(403, "Built-in resorts can't be removed.")
+    if not admin:
+        resort = (await _custom()).get(resort_id)
+        if resort is None:
+            raise RegistryError(404, f"Unknown resort '{resort_id}'.")
+        if not user or resort.get("added_by") != user:
+            raise RegistryError(403, "Only the person who added this resort can remove it.")
     if not await kv.delete(resort_id):
         raise RegistryError(404, f"Unknown resort '{resort_id}'.")
     _invalidate()

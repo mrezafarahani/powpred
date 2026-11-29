@@ -69,6 +69,7 @@ export type Resort = {
   timezone: string;
   elevation_m: { base: number; mid: number; summit: number };
   custom?: boolean;
+  added_by?: string | null;
   onthesnow?: string | null;
   passes?: PassTag[];
 };
@@ -231,10 +232,20 @@ async function detail(res: Response): Promise<string> {
   }
 }
 
-export async function addResort(path: string): Promise<{ id: string; name: string } | { error: string }> {
+/** Who is making a change. The write key proves to the API that the request comes from this app. */
+export type Writer = { userId: string; admin: boolean };
+
+function writeHeaders(w: Writer): Record<string, string> {
+  const h: Record<string, string> = { "X-PowPred-User": w.userId };
+  if (w.admin) h["X-PowPred-Admin"] = "1";
+  if (process.env.POWPRED_WRITE_KEY) h["X-PowPred-Write-Key"] = process.env.POWPRED_WRITE_KEY;
+  return h;
+}
+
+export async function addResort(path: string, w: Writer): Promise<{ id: string; name: string } | { error: string }> {
   const res = await fetch(`${API_URL}/resorts`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...writeHeaders(w) },
     body: JSON.stringify({ path }),
   });
   if (!res.ok) return { error: await detail(res) };
@@ -242,8 +253,8 @@ export async function addResort(path: string): Promise<{ id: string; name: strin
   return { id: r.id, name: r.name };
 }
 
-export async function removeResort(id: string): Promise<{ ok: true } | { error: string }> {
-  const res = await fetch(`${API_URL}/resorts/${encodeURIComponent(id)}`, { method: "DELETE" });
+export async function removeResort(id: string, w: Writer): Promise<{ ok: true } | { error: string }> {
+  const res = await fetch(`${API_URL}/resorts/${encodeURIComponent(id)}`, { method: "DELETE", headers: writeHeaders(w) });
   if (!res.ok) return { error: await detail(res) };
   return { ok: true };
 }

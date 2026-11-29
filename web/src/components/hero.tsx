@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Units } from "@/lib/format";
 import { UnitToggle } from "./ui";
+import { Account } from "./account";
 
 /** Layered mountain ridges along the bottom of the hero. */
 function Ridges() {
@@ -45,7 +46,10 @@ export function Hero({
             </svg>
             PowPred
           </Link>
-          <UnitToggle path={path} units={units} />
+          <div className="hero-actions">
+            <UnitToggle path={path} units={units} />
+            <Account />
+          </div>
         </div>
         {back && (
           <Link href={`/?units=${units}`} className="hero-back">

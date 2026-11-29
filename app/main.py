@@ -3,7 +3,10 @@ from contextlib import asynccontextmanager
 from datetime import date
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Query
+import hmac
+import os
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 
 from . import service, store
 from pydantic import BaseModel
@@ -62,7 +65,7 @@ async def _resort_or_404(resort_id: str) -> dict:
 
 def _summary(r: dict) -> dict:
     return {**{k: r[k] for k in ("id", "name", "state", "lat", "lon", "timezone", "elevation_m")},
-            "custom": bool(r.get("custom")), "onthesnow": r.get("sources", {}).get("onthesnow"),
+            "custom": bool(r.get("custom")), "added_by": r.get("added_by"), "onthesnow": r.get("sources", {}).get("onthesnow"),
             "passes": passes_for(r.get("sources", {}).get("onthesnow"))}
 
 
@@ -169,18 +172,39 @@ async def catalog_search(q: str = Query(..., min_length=2, max_length=60), limit
     return {"results": await registry.search(q, limit), "max_added": registry.MAX_ADDED}
 
 
-@app.post("/resorts", status_code=201)
-async def add_resort(body: AddResort):
+def require_write_key(x_powpred_write_key: str | None = Header(default=None)) -> None:
+    """Adding and removing resorts is only allowed for the web app, which signs users in first.
+
+    The web app sends POWPRED_WRITE_KEY. Without the key set, writes are allowed locally only.
+    """
+    expected = os.environ.get("POWPRED_WRITE_KEY")
+    if not expected:
+        if os.environ.get("VERCEL"):
+            raise HTTPException(503, "Adding and removing resorts is turned off: POWPRED_WRITE_KEY is not set.")
+        return
+    if not x_powpred_write_key or not hmac.compare_digest(x_powpred_write_key, expected):
+        raise HTTPException(401, "Sign in on the PowPred site to add or remove resorts.")
+
+
+@app.post("/resorts", status_code=201, dependencies=[Depends(require_write_key)])
+async def add_resort(body: AddResort, x_powpred_user: str | None = Header(default=None, max_length=100)):
     try:
-        r = await registry.add(body.path)
+        r = await registry.add(body.path, added_by=x_powpred_user)
     except RegistryError as e:
         raise HTTPException(e.status, str(e)) from None
     return _summary(r)
 
 
-@app.delete("/resorts/{resort_id}", status_code=204)
-async def remove_resort(resort_id: str):
+@app.delete("/resorts/{resort_id}", status_code=204, dependencies=[Depends(require_write_key)])
+async def remove_resort(
+    resort_id: str,
+    x_powpred_user: str | None = Header(default=None, max_length=100),
+    x_powpred_admin: str | None = Header(default=None),
+):
+    # The web app sends who is signed in and whether they are an admin; the write key
+    # proves the headers come from the web app. Without a user header (local use), allow.
+    admin = x_powpred_user is None or x_powpred_admin == "1"
     try:
-        await registry.remove(resort_id)
+        await registry.remove(resort_id, user=x_powpred_user, admin=admin)
     except RegistryError as e:
         raise HTTPException(e.status, str(e)) from None

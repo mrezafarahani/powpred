@@ -407,3 +407,30 @@ def test_mtnpowder_before_opening_ignores_partial_lift_count():
     d["SnowReport"]["TotalOpenLifts"] = 1  # early gondola running before opening
     c = mtnpowder.parse(d)
     assert c["after_hours"] is True and c["lifts_open"] is None and c["status"] == "open"
+
+
+def test_remove_only_by_adder_or_admin(tmp_path, monkeypatch):
+    import asyncio
+    import pytest
+    registry = _with_store(tmp_path, monkeypatch)
+    asyncio.run(registry.kv.put("taos", {"name": "Taos", "added_by": "user_a"}))
+    registry._invalidate()
+    with pytest.raises(registry.RegistryError) as e:
+        asyncio.run(registry.remove("taos", user="user_b", admin=False))
+    assert e.value.status == 403
+    asyncio.run(registry.remove("taos", user="user_a", admin=False))
+    assert asyncio.run(registry.get("taos")) is None
+
+
+def test_write_endpoints_need_the_write_key(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    client = TestClient(app)
+    monkeypatch.setenv("POWPRED_WRITE_KEY", "secret")
+    assert client.post("/resorts", json={"path": "utah/alta"}).status_code == 401
+    assert client.delete("/resorts/x", headers={"X-PowPred-Write-Key": "wrong"}).status_code == 401
+    # Right key gets past the check (then fails on the unknown resort).
+    assert client.delete("/resorts/x", headers={"X-PowPred-Write-Key": "secret"}).status_code == 404
+    monkeypatch.delenv("POWPRED_WRITE_KEY")
+    monkeypatch.setenv("VERCEL", "1")
+    assert client.post("/resorts", json={"path": "utah/alta"}).status_code == 503

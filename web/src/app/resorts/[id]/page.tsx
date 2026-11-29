@@ -211,7 +211,7 @@ async function Detail({
             })}
           </div>
         </section>
-        {resort.custom && <RemoveResort id={resort.id} name={resort.name} units={units} />}
+        {resort.custom && <RemoveResort id={resort.id} name={resort.name} units={units} addedBy={resort.added_by ?? null} />}
         <p className="note">
           Snow report updated{" "}
           {c.reported_at

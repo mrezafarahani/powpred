@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { SignInButton, useAuth } from "@clerk/nextjs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { addResortAction, removeResortAction } from "@/app/actions";
+import { addResortAction, canRemoveAction, removeResortAction } from "@/app/actions";
 import { PassTags } from "./ui";
 import type { PassTag } from "@/lib/api";
 
@@ -18,6 +19,7 @@ type Hit = {
 
 export function AddResort({ units }: { units: string }) {
   const router = useRouter();
+  const { isSignedIn } = useAuth();
   const inputId = useId();
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
@@ -75,6 +77,7 @@ export function AddResort({ units }: { units: string }) {
       <h2 id={`${inputId}-h`}>Add a resort</h2>
       <p className="muted small">
         Search 389 resorts in the US and Canada. Added resorts get the same 7-day forecast and scores.
+        {isSignedIn === false && " Sign in with Google or Apple to add one."}
       </p>
       <label htmlFor={inputId} className="sr-only">
         Resort name or state
@@ -108,10 +111,14 @@ export function AddResort({ units }: { units: string }) {
                 <Link className="btn ghost" href={`/resorts/${h.tracked_id}?units=${units}`}>
                   Tracked · view
                 </Link>
-              ) : (
+              ) : isSignedIn ? (
                 <button className="btn" onClick={() => add(h)} disabled={adding !== null}>
                   {adding === h.path ? "Adding…" : "Add"}
                 </button>
+              ) : (
+                <SignInButton mode="modal">
+                  <button className="btn ghost">Sign in to add</button>
+                </SignInButton>
               )}
             </li>
           ))}
@@ -121,9 +128,32 @@ export function AddResort({ units }: { units: string }) {
   );
 }
 
-export function RemoveResort({ id, name, units }: { id: string; name: string; units: string }) {
+export function RemoveResort({
+  id,
+  name,
+  units,
+  addedBy,
+}: {
+  id: string;
+  name: string;
+  units: string;
+  addedBy: string | null;
+}) {
+  const { isSignedIn, userId } = useAuth();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // The person who added the resort can remove it; admins are checked on the server.
+  const [admin, setAdmin] = useState(false);
+  const mine = !!userId && userId === addedBy;
+  useEffect(() => {
+    if (!isSignedIn || mine) return;
+    let live = true;
+    canRemoveAction(addedBy).then((ok) => live && setAdmin(ok));
+    return () => {
+      live = false;
+    };
+  }, [isSignedIn, mine, addedBy]);
+  if (!isSignedIn || !(mine || admin)) return null;
   return (
     <div className="remove">
       <button
