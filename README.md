@@ -6,7 +6,7 @@ Current conditions, a 7-day mountain forecast at base / mid / summit, and a
 ## Run
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/uvicorn app.main:app --port 8000
 .venv/bin/pytest -q
 ```
@@ -92,3 +92,15 @@ app/store.py            SQLite snapshot history (data/snapshots.db)
 app/main.py             FastAPI endpoints
 tests/                  parser tests on real captured responses, scoring tests
 ```
+
+## Deploying on Vercel
+
+The repo is connected to a Vercel project; every push to `main` deploys to
+production. Vercel detects the FastAPI `app` in `app/main.py`. `vercel.json`
+raises the function time limit to 60 s (a cold `/compare` calls about 25
+upstream requests).
+
+On Vercel the filesystem is read-only except `/tmp`, so the snapshot history
+(`/history`, and the after-hours lift count fallback) only lasts as long as a
+function instance. Point `SNAPSHOT_DB` at persistent storage, or move the store
+to a hosted database, to keep it.

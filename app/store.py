@@ -1,10 +1,17 @@
 """SQLite history of merged conditions snapshots."""
 import json
+import logging
+import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "snapshots.db"
+# On Vercel the deployment is read-only except /tmp, and /tmp is per instance,
+# so history there is short-lived. Set SNAPSHOT_DB to a persistent path to keep it.
+_default = Path("/tmp/snapshots.db") if os.environ.get("VERCEL") else (
+    Path(__file__).resolve().parent.parent / "data" / "snapshots.db")
+DB_PATH = Path(os.environ.get("SNAPSHOT_DB", _default))
+log = logging.getLogger(__name__)
 
 
 def _conn() -> sqlite3.Connection:
@@ -17,9 +24,12 @@ def _conn() -> sqlite3.Connection:
 
 
 def save(resort_id: str, data: dict) -> None:
-    with _conn() as c:
-        c.execute("INSERT INTO conditions VALUES (?, ?, ?)",
-                  (resort_id, datetime.now(timezone.utc).isoformat(), json.dumps(data)))
+    try:
+        with _conn() as c:
+            c.execute("INSERT INTO conditions VALUES (?, ?, ?)",
+                      (resort_id, datetime.now(timezone.utc).isoformat(), json.dumps(data)))
+    except sqlite3.Error as e:  # history is optional; never fail a request on it
+        log.warning("snapshot save failed: %s", e)
 
 
 def latest_with(resort_id: str, field: str, since_iso: str) -> dict | None:

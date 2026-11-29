@@ -39,6 +39,17 @@ def _summary(r: dict) -> dict:
     return {k: r[k] for k in ("id", "name", "state", "lat", "lon", "timezone", "elevation_m")}
 
 
+@app.get("/")
+async def root():
+    return {
+        "name": "Ski Conditions API",
+        "docs": "/docs",
+        "endpoints": ["/resorts", "/resorts/{id}/conditions", "/resorts/{id}/forecast",
+                      "/resorts/{id}/score", "/resorts/{id}/history", "/compare"],
+        "resorts": list(all_resorts()),
+    }
+
+
 @app.get("/resorts")
 async def list_resorts(units: Units = "both"):
     return convert([_summary(r) for r in all_resorts().values()], units)
