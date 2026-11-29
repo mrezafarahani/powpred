@@ -379,3 +379,31 @@ def test_state_names_become_codes():
     assert registry.state_code("California") == "CA"
     assert registry.state_code("British Columbia") == "BC"
     assert registry.state_code("WY") == "WY"
+
+
+# --- pass tags ---
+
+def test_every_pass_resort_is_in_the_catalog():
+    import json
+    from app.config import CONFIG_DIR, passes
+    catalog = {c["path"] for c in json.loads((CONFIG_DIR / "catalog.json").read_text())}
+    missing = [p for p in passes()["by_path"] if p not in catalog]
+    assert not missing, missing
+
+
+def test_pass_tags():
+    from app.config import passes_for
+    assert [p["pass"] for p in passes_for("colorado/vail")] == ["epic"]
+    assert [p["pass"] for p in passes_for("california/mammoth-mountain-ski-area")] == ["ikon"]
+    assert passes_for("colorado/telluride")[0]["access"].startswith("up to 7 days")
+    assert passes_for("vermont/mad-river-glen") == []  # on neither pass
+    # no resort is on both passes this season
+    from app.config import passes
+    assert all(len(v) == 1 for v in passes()["by_path"].values())
+
+
+def test_mtnpowder_before_opening_ignores_partial_lift_count():
+    d = json.loads((FIX / "mtnpowder_mammoth.json").read_text())
+    d["SnowReport"]["TotalOpenLifts"] = 1  # early gondola running before opening
+    c = mtnpowder.parse(d)
+    assert c["after_hours"] is True and c["lifts_open"] is None and c["status"] == "open"

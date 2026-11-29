@@ -44,10 +44,11 @@ def parse(d: dict) -> dict:
         lifts_open=_num(sr.get("TotalOpenLifts")),
         lifts_total=_num(sr.get("TotalLifts")),
     )
-    # After the lifts stop for the day the feed reports 0 open lifts and
-    # "Closed", while trail counts still describe the day. Flag it so the
-    # reconciler can use another source for lifts.
-    if out["status"] == "closed" and not out["lifts_open"] and (out["runs_open"] or 0) > 0:
+    # Outside operating hours (before the lifts start or after they stop) the
+    # feed says "Closed" and reports only the lifts running at that moment
+    # (0, or 1 for an early gondola), while trail counts still describe the
+    # day. Flag it so the reconciler takes the lift count from another source.
+    if out["status"] == "closed" and (out["runs_open"] or 0) > 0:
         out["after_hours"] = True
         out["status"] = "open"
         out["lifts_open"] = None

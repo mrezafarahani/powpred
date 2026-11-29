@@ -157,3 +157,13 @@ private Vercel Blob store, one JSON blob per resort under `powpred/resorts/`
 token to the Vercel SDK). Locally, without Blob credentials, they go to
 `data/custom_resorts.json`. On Vercel without a Blob store, adding is refused
 because function files don't persist.
+
+## Ski passes
+
+`config/passes.yaml` tags each resort (by OnTheSnow path) as Epic, Ikon, or
+no major pass for the current season, with access level ("unlimited", "up to
+7 days"). Sources: the ikonpass.com sitemap (official destination list) and,
+for Epic, Vail Resorts' owned resorts plus the partners in OnTheSnow's Epic
+Pass Buyer's Guide (epicpass.com blocks automated requests). Every resort in
+`/resorts`, `/compare` and `/catalog/search` carries a `passes` list; an empty
+list means no major pass. Update the file when the passes announce a new season.

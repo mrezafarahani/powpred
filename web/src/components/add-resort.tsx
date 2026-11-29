@@ -4,8 +4,17 @@ import { useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { addResortAction, removeResortAction } from "@/app/actions";
+import { PassTags } from "./ui";
+import type { PassTag } from "@/lib/api";
 
-type Hit = { path: string; name: string; region: string; country: string; tracked_id: string | null };
+type Hit = {
+  path: string;
+  name: string;
+  region: string;
+  country: string;
+  tracked_id: string | null;
+  passes?: PassTag[];
+};
 
 export function AddResort({ units }: { units: string }) {
   const router = useRouter();
@@ -92,7 +101,7 @@ export function AddResort({ units }: { units: string }) {
               <div>
                 <div className="hit-name">{h.name}</div>
                 <div className="muted small">
-                  {h.region}, {h.country === "CA" ? "Canada" : "USA"}
+                  {h.region}, {h.country === "CA" ? "Canada" : "USA"} <PassTags passes={h.passes} compact />
                 </div>
               </div>
               {h.tracked_id ? (

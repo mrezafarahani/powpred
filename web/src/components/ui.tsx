@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LEVELS, level, type Units } from "@/lib/format";
-import type { Label } from "@/lib/api";
+import type { Label, PassTag } from "@/lib/api";
 import { Cloud, Drop, Ice, Snowflake, Sun } from "./icons";
 
 export function levelClass(score: number | null | undefined): string {
@@ -65,5 +65,22 @@ export function ErrorCard({ message }: { message: string }) {
       <p className="muted">{message}</p>
       <p className="muted small">The conditions service may be waking up. Reload the page in a few seconds.</p>
     </div>
+  );
+}
+
+/** "Epic" / "Ikon" chips, or "No major pass". */
+export function PassTags({ passes, compact = false }: { passes?: PassTag[]; compact?: boolean }) {
+  if (!passes || passes.length === 0) {
+    return <span className="pass pass-none">{compact ? "No pass" : "No major pass"}</span>;
+  }
+  return (
+    <>
+      {passes.map((p) => (
+        <span key={p.pass} className={`pass pass-${p.pass}`} title={`${p.name}: ${p.access}`}>
+          {p.pass === "epic" ? "Epic" : "Ikon"}
+          {p.access.startsWith("up to") && <small> · 7 days</small>}
+        </span>
+      ))}
+    </>
   );
 }

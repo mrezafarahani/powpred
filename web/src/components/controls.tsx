@@ -1,46 +1,64 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { SORTS, type SortKey } from "@/lib/sorts";
+import { useOptimistic, useTransition } from "react";
+import { PASS_OPTIONS, SORTS, type PassFilter, type SortKey } from "@/lib/sorts";
+
+type Filters = { sort: SortKey; day: string; state: string; pass: PassFilter[] };
 
 export function Controls({
   units,
   sort,
   day,
   state,
+  pass,
   days,
   states,
+  passCounts,
   shown,
   total,
-}: {
+}: Filters & {
   units: string;
-  sort: SortKey;
-  day: string;
-  state: string;
   days: { value: string; label: string }[];
   states: string[];
+  passCounts: Record<PassFilter, number>;
   shown: number;
   total: number;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  // Show the new choices immediately while the filtered page loads.
+  const [shownFilters, setShownFilters] = useOptimistic<Filters>({ sort, day, state, pass });
 
-  function go(next: { sort?: string; day?: string; state?: string }) {
+  function go(next: Partial<Filters>) {
+    const v = { ...shownFilters, ...next };
     const p = new URLSearchParams({ units });
-    const v = { sort, day, state, ...next };
-    if (v.sort && v.sort !== "week") p.set("sort", v.sort);
+    if (v.sort !== "week") p.set("sort", v.sort);
     if (v.day) p.set("day", v.day);
     if (v.state) p.set("state", v.state);
-    startTransition(() => router.replace(`/?${p.toString()}`, { scroll: false }));
+    if (v.pass.length) p.set("pass", v.pass.join(","));
+    startTransition(() => {
+      setShownFilters(v);
+      router.replace(`/?${p.toString()}`, { scroll: false });
+    });
   }
 
-  const filtered = day || state;
+  function togglePass(key: PassFilter, on: boolean) {
+    const cur = shownFilters.pass;
+    const nextPass = on ? [...cur, key] : cur.filter((k) => k !== key);
+    go({ pass: PASS_OPTIONS.map((o) => o.key).filter((k) => nextPass.includes(k)) });
+  }
+
+  const f = shownFilters;
+  const passSummary =
+    f.pass.length === 0 ? "Any pass" : PASS_OPTIONS.filter((o) => f.pass.includes(o.key)).map((o) => o.label).join(", ");
+  const filtered = f.day || f.state || f.pass.length > 0;
+
   return (
     <form className="controls" aria-busy={pending} onSubmit={(e) => e.preventDefault()}>
       <label>
         Sort by
-        <select value={sort} onChange={(e) => go({ sort: e.target.value })}>
+        <select value={f.sort} onChange={(e) => go({ sort: e.target.value as SortKey })}>
           {SORTS.map((s) => (
             <option key={s.key} value={s.key}>
               {s.label}
@@ -50,7 +68,7 @@ export function Controls({
       </label>
       <label>
         Skiable on
-        <select value={day} onChange={(e) => go({ day: e.target.value })}>
+        <select value={f.day} onChange={(e) => go({ day: e.target.value })}>
           <option value="">Any day</option>
           {days.map((d) => (
             <option key={d.value} value={d.value}>
@@ -61,7 +79,7 @@ export function Controls({
       </label>
       <label>
         State / province
-        <select value={state} onChange={(e) => go({ state: e.target.value })}>
+        <select value={f.state} onChange={(e) => go({ state: e.target.value })}>
           <option value="">All</option>
           {states.map((s) => (
             <option key={s} value={s}>
@@ -70,14 +88,33 @@ export function Controls({
           ))}
         </select>
       </label>
+      <div className="ctl">
+        <span className="ctl-label" id="pass-label">
+          Pass
+        </span>
+        <details className="multi">
+          <summary aria-labelledby="pass-label">{passSummary}</summary>
+          <fieldset aria-labelledby="pass-label">
+            {PASS_OPTIONS.map((o) => (
+              <label key={o.key} className="check">
+                <input
+                  type="checkbox"
+                  checked={f.pass.includes(o.key)}
+                  onChange={(e) => togglePass(o.key, e.target.checked)}
+                />
+                <span className={`pass pass-${o.key}`}>{o.label}</span>
+                <span className="muted small">{passCounts[o.key]}</span>
+              </label>
+            ))}
+          </fieldset>
+        </details>
+      </div>
       {filtered && (
-        <button type="button" className="btn ghost reset" onClick={() => go({ day: "", state: "" })}>
+        <button type="button" className="btn ghost reset" onClick={() => go({ day: "", state: "", pass: [] })}>
           Clear filters
         </button>
       )}
-      <span className="count">
-        {shown === total ? `${total} resorts` : `${shown} of ${total} resorts`}
-      </span>
+      <span className="count">{shown === total ? `${total} resorts` : `${shown} of ${total} resorts`}</span>
     </form>
   );
 }

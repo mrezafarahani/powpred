@@ -7,8 +7,8 @@ import { Hero } from "@/components/hero";
 import { DayIcon, Layers, Snowflake, dayKind } from "@/components/icons";
 import { AddResort } from "@/components/add-resort";
 import { Controls } from "@/components/controls";
-import { SORTS, type SortKey } from "@/lib/sorts";
-import { Bar } from "@/components/ui";
+import { SORTS, parsePassFilter, type PassFilter, type SortKey } from "@/lib/sorts";
+import { Bar, PassTags } from "@/components/ui";
 import { TREND_ARROW, trendOf } from "@/lib/trend";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -42,6 +42,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   const sort: SortKey = SORTS.some((s) => s.key === sortParam) ? (sortParam as SortKey) : "week";
   const dayFilter = one(sp.day);
   const stateFilter = one(sp.state);
+  const passFilter = parsePassFilter(one(sp.pass));
   let data;
   try {
     data = await getCompare();
@@ -66,8 +67,13 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   const allDates = [...new Set(data.resorts.flatMap((r) => r.days.map((d) => d.date)))].sort();
   const statesOf = (r: CompareRow) => (r.state ?? "").split("/").map((x) => x.trim()).filter(Boolean);
   const states = [...new Set(data.resorts.flatMap(statesOf))].sort();
+  const passKeys = (r: CompareRow): PassFilter[] =>
+    r.passes && r.passes.length ? r.passes.map((p) => p.pass) : ["none"];
+  const passCounts = { epic: 0, ikon: 0, none: 0 } as Record<PassFilter, number>;
+  data.resorts.forEach((r) => passKeys(r).forEach((k) => passCounts[k]++));
   const shown = data.resorts
     .filter((r) => !stateFilter || statesOf(r).includes(stateFilter))
+    .filter((r) => passFilter.length === 0 || passKeys(r).some((k) => passFilter.includes(k)))
     .filter((r) => !dayFilter || (r.days.find((d) => d.date === dayFilter)?.score ?? 0) >= 50)
     .sort((a, b) => SORT_VALUE[sort](b) - SORT_VALUE[sort](a) || a.rank - b.rank);
   const dayLabel = dayFilter ? `${dayName(dayFilter, localDate)} ${monthDay(dayFilter)}` : "";
@@ -117,6 +123,8 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
           sort={sort}
           day={dayFilter}
           state={stateFilter}
+          pass={passFilter}
+          passCounts={passCounts}
           days={allDates.map((d) => ({ value: d, label: `${dayName(d, localDate)} ${monthDay(d)}` }))}
           states={states}
           shown={shown.length}
@@ -177,6 +185,9 @@ function ResortCard({
             {r.state}
             {r.confidence < 0.8 ? " · fewer data sources" : ""}
             {r.custom && <span className="badge">Added</span>}
+          </div>
+          <div className="rc-passes">
+            <PassTags passes={r.passes} />
           </div>
         </div>
         <div className="week">

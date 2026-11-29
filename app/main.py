@@ -9,6 +9,8 @@ from . import service, store
 from pydantic import BaseModel
 
 from . import registry
+from .config import passes as passes_config
+from .config import passes_for
 from .registry import RegistryError
 from .http import close
 from .units import convert
@@ -60,7 +62,8 @@ async def _resort_or_404(resort_id: str) -> dict:
 
 def _summary(r: dict) -> dict:
     return {**{k: r[k] for k in ("id", "name", "state", "lat", "lon", "timezone", "elevation_m")},
-            "custom": bool(r.get("custom")), "onthesnow": r.get("sources", {}).get("onthesnow")}
+            "custom": bool(r.get("custom")), "onthesnow": r.get("sources", {}).get("onthesnow"),
+            "passes": passes_for(r.get("sources", {}).get("onthesnow"))}
 
 
 @app.get("/")
@@ -126,6 +129,7 @@ async def compare(
             "name": resorts[rid]["name"],
             "state": resorts[rid]["state"],
             "custom": bool(resorts[rid].get("custom")),
+            "passes": passes_for(resorts[rid].get("sources", {}).get("onthesnow")),
             "local_date": s.get("local_date"),
             "starts_tomorrow": s.get("starts_tomorrow"),
             "today": {k: s["today"].get(k) for k in ("score", "label", "surface")},
@@ -149,7 +153,8 @@ async def compare(
     rows.sort(key=key, reverse=True)
     for i, row in enumerate(rows, 1):
         row["rank"] = i
-    return convert({"ranked_by": f"day {on}" if on else "week", "resorts": rows}, units)
+    return convert({"ranked_by": f"day {on}" if on else "week", "pass_season": passes_config()["season"],
+                    "resorts": rows}, units)
 
 
 # --- catalog: search and add resorts --------------------------------------

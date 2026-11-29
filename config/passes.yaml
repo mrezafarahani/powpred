@@ -1,0 +1,119 @@
+# Which multi-resort pass each resort is on, for the 2026/27 season.
+# Keys are OnTheSnow paths (the same ids as config/catalog.json).
+# A resort not listed under any pass is tagged "none" (no major pass).
+#
+# Sources (checked 2026-11-29):
+#   Ikon: ikonpass.com sitemap, /en/destinations/* pages (official list).
+#   Epic: Vail Resorts' owned resorts (Wikipedia list, 2025 10-K) plus the
+#         partners named in OnTheSnow's 2026/27 Epic Pass Buyer's Guide and
+#         epicpass.com's Resorts of the Canadian Rockies page. epicpass.com
+#         itself blocks automated requests.
+# Update this file when the passes announce changes for a new season.
+
+season: "2026/27"
+
+passes:
+  epic:
+    name: Epic Pass
+    resorts:
+      # Owned by Vail Resorts: unlimited on the full Epic Pass
+      colorado/vail: unlimited
+      colorado/beaver-creek: unlimited
+      colorado/breckenridge: unlimited
+      colorado/keystone: unlimited
+      colorado/crested-butte-mountain-resort: unlimited
+      utah/park-city-mountain-resort: unlimited
+      california/heavenly-mountain-resort: unlimited
+      california/northstar-california: unlimited
+      california/kirkwood: unlimited
+      washington/stevens-pass-resort: unlimited
+      british-columbia/whistler-blackcomb: unlimited
+      vermont/stowe-mountain-resort: unlimited
+      vermont/okemo-mountain-resort: unlimited
+      vermont/mount-snow: unlimited
+      new-hampshire/mount-sunapee: unlimited
+      new-hampshire/attitash: unlimited
+      new-hampshire/wildcat-mountain: unlimited
+      new-hampshire/crotched-mountain: unlimited
+      new-york/hunter-mountain: unlimited
+      pennsylvania/liberty: unlimited
+      pennsylvania/roundtop-mountain-resort: unlimited
+      pennsylvania/whitetail-resort: unlimited
+      pennsylvania/jack-frost: unlimited
+      pennsylvania/big-boulder: unlimited
+      pennsylvania/seven-springs: unlimited
+      pennsylvania/hidden-valley-resort: unlimited
+      minnesota/afton-alps: unlimited
+      michigan/mount-brighton: unlimited
+      wisconsin/wilmot-mountain: unlimited
+      ohio/alpine-valley: unlimited
+      ohio/boston-mills: unlimited
+      ohio/brandywine: unlimited
+      ohio/mad-river-mountain: unlimited
+      missouri/hidden-valley-ski-area: unlimited
+      missouri/snow-creek: unlimited
+      indiana/paoli-peaks: unlimited
+      # Partners: limited days
+      colorado/telluride: up to 7 days
+      british-columbia/fernie-alpine: up to 7 days (shared across RCR)
+      british-columbia/kicking-horse: up to 7 days (shared across RCR)
+      british-columbia/kimberley: up to 7 days (shared across RCR)
+      alberta/nakiska-ski-area: up to 7 days (shared across RCR)
+      quebec/mont-sainte-anne: up to 7 days (shared across RCR)
+      quebec/stoneham: up to 7 days (shared across RCR)
+      # Laurel Mountain (PA) is on Epic but has no OnTheSnow report.
+
+  ikon:
+    name: Ikon Pass
+    resorts:
+      alaska/alyeska-resort: included
+      california/mammoth-mountain-ski-area: included
+      california/june-mountain: included
+      california/palisades-tahoe: included
+      california/sierra-at-tahoe: included
+      california/snow-valley: included
+      california/bear-mountain: included      # Big Bear Mountain Resort
+      california/snow-summit: included        # Big Bear Mountain Resort
+      colorado/aspen-snowmass: included
+      colorado/arapahoe-basin-ski-area: included
+      colorado/copper-mountain-resort: included
+      colorado/eldora-mountain-resort: included
+      colorado/steamboat: included
+      colorado/winter-park-resort: included
+      idaho/schweitzer: included
+      idaho/sun-valley: included
+      maine/sugarloaf: included
+      maine/sunday-river: included
+      michigan/boyne-mountain-resort: included
+      michigan/boyne-highlands: included      # The Highlands
+      montana/big-sky-resort: included
+      new-hampshire/loon-mountain: included
+      new-mexico/taos-ski-valley: included
+      oregon/mt-bachelor: included
+      pennsylvania/blue-mountain-ski-area: included
+      pennsylvania/camelback-mountain-resort: included
+      utah/alta-ski-area: included
+      utah/brighton-resort: included
+      utah/deer-valley-resort: included
+      utah/snowbasin: included
+      utah/snowbird: included
+      utah/solitude-mountain-resort: included
+      vermont/killington-resort: included
+      vermont/pico-mountain-at-killington: included
+      vermont/stratton-mountain: included
+      vermont/sugarbush: included
+      washington/crystal-mountain-wa: included
+      washington/the-summit-at-snoqualmie: included
+      west-virginia/snowshoe-mountain-resort: included
+      wyoming/jackson-hole: included
+      alberta/banff-sunshine: included        # SkiBig3
+      alberta/lake-louise: included           # SkiBig3
+      alberta/ski-banff-norquay: included     # SkiBig3
+      british-columbia/cypress-mountain: included
+      british-columbia/panorama-mountain: included
+      british-columbia/red-resort: included   # RED Mountain
+      british-columbia/revelstoke-mountain: included
+      british-columbia/sun-peaks: included
+      ontario/blue-mountain: included
+      quebec/le-massif: included
+      quebec/tremblant: included

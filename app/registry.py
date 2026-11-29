@@ -8,7 +8,7 @@ import time
 from functools import lru_cache
 
 from . import kv
-from .config import CONFIG_DIR
+from .config import CONFIG_DIR, passes_for
 from .config import resorts as builtin_resorts
 from .http import client
 from .sources import onthesnow
@@ -101,7 +101,8 @@ async def search(q: str, limit: int = 10) -> list[dict]:
         hay = _norm(f"{c['name']} {c['region']} {c['path']}")
         if all(w in hay for w in words):
             starts = _norm(c["name"]).startswith(words[0])
-            hits.append((0 if starts else 1, c["name"], {**c, "tracked_id": tracked.get(c["path"])}))
+            hits.append((0 if starts else 1, c["name"],
+                         {**c, "tracked_id": tracked.get(c["path"]), "passes": passes_for(c["path"])}))
     hits.sort(key=lambda h: (h[0], h[1]))
     return [h[2] for h in hits[:limit]]
 

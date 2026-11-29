@@ -4,6 +4,8 @@ import { cacheLife, cacheTag } from "next/cache";
 // The API is only called from the server; its address never reaches the browser.
 const API_URL = (process.env.POWPRED_API_URL ?? "https://powpred.vercel.app").replace(/\/$/, "");
 
+export type PassTag = { pass: "epic" | "ikon"; name: string; access: string };
+
 export type Label = "Excellent" | "Good" | "OK" | "Poor" | "Not recommended" | "Closed" | "No data";
 
 /** One day of the day-by-day snow model, as returned with every score. */
@@ -43,6 +45,7 @@ export type CompareRow = {
   name: string;
   state?: string;
   custom?: boolean;
+  passes?: PassTag[];
   rank: number;
   local_date: string;
   starts_tomorrow: boolean;
@@ -55,7 +58,7 @@ export type CompareRow = {
   days: CompareDay[];
   confidence: number;
 };
-export type Compare = { ranked_by: string; resorts: CompareRow[] };
+export type Compare = { ranked_by: string; pass_season?: string; resorts: CompareRow[] };
 
 export type Resort = {
   id: string;
@@ -67,6 +70,7 @@ export type Resort = {
   elevation_m: { base: number; mid: number; summit: number };
   custom?: boolean;
   onthesnow?: string | null;
+  passes?: PassTag[];
 };
 
 export type Conditions = {
@@ -204,7 +208,14 @@ export async function getResortDetail(id: string) {
 
 // --- catalog: search, add and remove resorts ------------------------------
 
-export type CatalogHit = { path: string; name: string; region: string; country: string; tracked_id: string | null };
+export type CatalogHit = {
+  path: string;
+  name: string;
+  region: string;
+  country: string;
+  tracked_id: string | null;
+  passes?: PassTag[];
+};
 
 export async function searchCatalog(q: string): Promise<CatalogHit[]> {
   const res = await fetch(`${API_URL}/catalog/search?q=${encodeURIComponent(q)}&limit=8`);

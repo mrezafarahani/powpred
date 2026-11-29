@@ -17,7 +17,7 @@ import {
   wind,
   type Units,
 } from "@/lib/format";
-import { Bar, ErrorCard, ScoreChip, levelClass } from "@/components/ui";
+import { Bar, ErrorCard, PassTags, ScoreChip, levelClass } from "@/components/ui";
 import { Hero } from "@/components/hero";
 import { RemoveResort } from "@/components/add-resort";
 import { TREND_ARROW, trendOf } from "@/lib/trend";
@@ -92,6 +92,9 @@ async function Detail({
         eyebrow={`${resort.state} · ${elevation(resort.elevation_m.base, units)} → ${elevation(resort.elevation_m.summit, units)}`}
         title={resort.name}
       >
+        <div className="hero-passes">
+          <PassTags passes={resort.passes} />
+        </div>
         <div className="highlight">
           <div>
             <div className="label">This week</div>

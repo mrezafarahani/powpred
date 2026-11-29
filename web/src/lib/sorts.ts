@@ -10,3 +10,16 @@ export const SORTS: { key: SortKey; label: string }[] = [
   { key: "terrain", label: "Most runs open" },
   { key: "trend", label: "Most improving" },
 ];
+
+export type PassFilter = "epic" | "ikon" | "none";
+
+export const PASS_OPTIONS: { key: PassFilter; label: string }[] = [
+  { key: "epic", label: "Epic" },
+  { key: "ikon", label: "Ikon" },
+  { key: "none", label: "No major pass" },
+];
+
+export function parsePassFilter(v: string): PassFilter[] {
+  const keys = PASS_OPTIONS.map((o) => o.key) as string[];
+  return [...new Set(v.split(",").filter((x) => keys.includes(x)))] as PassFilter[];
+}
