@@ -250,8 +250,8 @@ def test_onthesnow_metadata_from_page():
 def _with_store(tmp_path, monkeypatch):
     from app import kv, registry
     monkeypatch.setattr(kv, "FILE_PATH", tmp_path / "custom.json")
-    monkeypatch.delenv("KV_REST_API_URL", raising=False)
-    monkeypatch.delenv("UPSTASH_REDIS_REST_URL", raising=False)
+    monkeypatch.delenv("BLOB_STORE_ID", raising=False)
+    monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
     registry._invalidate()
     return registry
 
@@ -303,3 +303,50 @@ def test_add_and_remove_with_stubbed_lookups(tmp_path, monkeypatch):
     assert asyncio.run(registry.search("jackson"))[0]["tracked_id"] == "jackson-hole"
     asyncio.run(registry.remove("jackson-hole"))
     assert asyncio.run(registry.get("jackson-hole")) is None
+
+
+def test_blob_backend_one_blob_per_resort(monkeypatch):
+    """The Blob backend writes, lists, reads and deletes one blob per resort."""
+    import asyncio
+    import types
+    from app import kv
+    from vercel import blob
+
+    store: dict[str, bytes] = {}
+
+    async def put_blob(pathname, body, **kw):
+        assert kw["access"] == "private"
+        store[pathname] = bytes(body)
+
+    async def query_blobs(prefix=None):
+        for p in list(store):
+            if p.startswith(prefix):
+                yield types.SimpleNamespace(pathname=p)
+
+    async def get_blob(pathname, access):
+        if pathname not in store:
+            raise blob.BlobNotFoundError("missing")
+        return types.SimpleNamespace(body=store[pathname])
+
+    async def head_blob(pathname):
+        if pathname not in store:
+            raise blob.BlobNotFoundError("missing")
+
+    async def delete_blob(pathname):
+        store.pop(pathname)
+
+    for name, fn in dict(put_blob=put_blob, query_blobs=query_blobs, get_blob=get_blob,
+                         head_blob=head_blob, delete_blob=delete_blob).items():
+        monkeypatch.setattr(blob, name, fn)
+    monkeypatch.setenv("BLOB_STORE_ID", "store_test")
+
+    async def run():
+        await kv.put("jackson-hole", {"name": "Jackson Hole"})
+        await kv.put("whistler-blackcomb", {"name": "Whistler"})
+        assert set(store) == {"powpred/resorts/jackson-hole.json", "powpred/resorts/whistler-blackcomb.json"}
+        assert (await kv.load_all())["jackson-hole"]["name"] == "Jackson Hole"
+        assert await kv.delete("whistler-blackcomb") is True
+        assert await kv.delete("whistler-blackcomb") is False
+        assert list(await kv.load_all()) == ["jackson-hole"]
+
+    asyncio.run(run())

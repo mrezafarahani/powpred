@@ -111,7 +111,7 @@ async def _nearest_snotel(state: str, lat: float, lon: float) -> str | None:
 async def add(path: str) -> dict:
     if os.environ.get("VERCEL") and kv.backend() == "file":
         # Files on Vercel only live as long as one function instance.
-        raise RegistryError(503, "Adding resorts needs the Upstash Redis store, which isn't connected yet.")
+        raise RegistryError(503, "Adding resorts needs the Vercel Blob store, which isn't connected to this project.")
     entry = next((c for c in catalog() if c["path"] == path), None)
     if not entry:
         raise RegistryError(404, "Resort not in the catalog. Use /catalog/search to find it.")

@@ -147,7 +147,9 @@ sitemap (rebuild it with `.venv/bin/python scripts/build_catalog.py`).
 | `POST /resorts` `{"path": "wyoming/jackson-hole"}` | Adds a resort: name, coordinates and base/mid/summit elevations from its OnTheSnow page, time zone from Open-Meteo, the nearest SNOTEL station within 15 km, and NWS for US resorts |
 | `DELETE /resorts/{id}` | Removes an added resort (built-in ones can't be removed) |
 
-At most 20 resorts can be added. Added resorts are stored in Upstash Redis
-(Vercel Marketplace; `KV_REST_API_URL` / `KV_REST_API_TOKEN`). Locally, without
-those variables, they go to `data/custom_resorts.json`. On Vercel without
-Upstash, adding is refused because function files don't persist.
+At most 20 resorts can be added. Added resorts are stored in the project's
+private Vercel Blob store, one JSON blob per resort under `powpred/resorts/`
+(the connected store sets `BLOB_STORE_ID`; the API passes each request's OIDC
+token to the Vercel SDK). Locally, without Blob credentials, they go to
+`data/custom_resorts.json`. On Vercel without a Blob store, adding is refused
+because function files don't persist.

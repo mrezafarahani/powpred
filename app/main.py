@@ -25,12 +25,29 @@ async def lifespan(app: FastAPI):
     await close()
 
 
+class VercelHeadersMiddleware:
+    """Registers each request's headers with the Vercel SDK, so Vercel Blob
+    can authenticate with the request's OIDC token (x-vercel-oidc-token)."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        from vercel.headers import HeadersContext, headers_from_asgi_scope
+
+        with HeadersContext(headers_from_asgi_scope(scope)).use():
+            await self.app(scope, receive, send)
+
+
 app = FastAPI(
     title="Ski Conditions API",
     description="Current resort conditions, 7-day mountain forecasts at base/mid/summit, and ski scores.",
     version="0.1.0",
     lifespan=lifespan,
 )
+app.add_middleware(VercelHeadersMiddleware)
 
 
 async def _resort_or_404(resort_id: str) -> dict:

@@ -1,17 +1,23 @@
 """Storage for resorts added by users.
 
-On Vercel this is Upstash Redis (provisioned from the Vercel Marketplace),
-used through its REST API: one Redis hash, field = resort id, value = JSON.
-Without Upstash credentials (local development, tests) it falls back to a
-JSON file.
+On Vercel this is the project's private Vercel Blob store, with one small
+JSON blob per added resort under `powpred/resorts/<id>.json`:
+  - adding writes one blob, removing deletes one, so two people changing
+    different resorts never overwrite each other;
+  - loading lists the prefix (a fresh API call, not a cached read), so the
+    set of added resorts is always current.
+Credentials come from the connected store (BLOB_STORE_ID + the request's
+Vercel OIDC token, registered by the middleware in app/main.py) or from
+BLOB_READ_WRITE_TOKEN.
+
+Without Blob credentials (local development, tests) it falls back to a JSON file.
 """
+import asyncio
 import json
 import os
 from pathlib import Path
 
-from .http import client
-
-HASH_KEY = "powpred:resorts"
+PREFIX = "powpred/resorts/"
 FILE_PATH = Path(os.environ.get(
     "CUSTOM_RESORTS_FILE",
     "/tmp/powpred_custom_resorts.json" if os.environ.get("VERCEL")
@@ -19,25 +25,53 @@ FILE_PATH = Path(os.environ.get(
 ))
 
 
-def _upstash() -> tuple[str, str] | None:
-    url = os.environ.get("KV_REST_API_URL") or os.environ.get("UPSTASH_REDIS_REST_URL")
-    token = os.environ.get("KV_REST_API_TOKEN") or os.environ.get("UPSTASH_REDIS_REST_TOKEN")
-    return (url.rstrip("/"), token) if url and token else None
-
-
 def backend() -> str:
-    return "upstash" if _upstash() else "file"
+    if os.environ.get("BLOB_STORE_ID") or os.environ.get("BLOB_READ_WRITE_TOKEN"):
+        return "blob"
+    return "file"
 
 
-async def _redis(*command: str):
-    url, token = _upstash()
-    r = await client().post(url, json=list(command), headers={"Authorization": f"Bearer {token}"})
-    r.raise_for_status()
-    body = r.json()
-    if "error" in body:
-        raise RuntimeError(f"Upstash: {body['error']}")
-    return body.get("result")
+def _pathname(resort_id: str) -> str:
+    return f"{PREFIX}{resort_id}.json"
 
+
+# --- Vercel Blob -------------------------------------------------------------
+
+async def _blob_load_all() -> dict[str, dict]:
+    from vercel import blob
+
+    pathnames = [b.pathname async for b in blob.query_blobs(prefix=PREFIX)]
+
+    async def read(pathname: str):
+        try:
+            r = await blob.get_blob(pathname, access="private")
+        except blob.BlobNotFoundError:  # deleted between list and read
+            return None
+        return pathname[len(PREFIX):-len(".json")], json.loads(r.body)
+
+    pairs = await asyncio.gather(*(read(p) for p in pathnames if p.endswith(".json")))
+    return dict(p for p in pairs if p)
+
+
+async def _blob_put(resort_id: str, data: dict) -> None:
+    from vercel import blob
+
+    await blob.put_blob(_pathname(resort_id), json.dumps(data).encode(), access="private",
+                        content_type="application/json", allow_overwrite=True)
+
+
+async def _blob_delete(resort_id: str) -> bool:
+    from vercel import blob
+
+    try:
+        await blob.head_blob(_pathname(resort_id))
+    except blob.BlobNotFoundError:
+        return False
+    await blob.delete_blob(_pathname(resort_id))
+    return True
+
+
+# --- local JSON file ------------------------------------------------------------
 
 def _read_file() -> dict:
     try:
@@ -51,16 +85,15 @@ def _write_file(data: dict) -> None:
     FILE_PATH.write_text(json.dumps(data, indent=1))
 
 
+# --- public API ------------------------------------------------------------------
+
 async def load_all() -> dict[str, dict]:
-    if _upstash():
-        flat = await _redis("HGETALL", HASH_KEY) or []
-        return {flat[i]: json.loads(flat[i + 1]) for i in range(0, len(flat), 2)}
-    return _read_file()
+    return await _blob_load_all() if backend() == "blob" else _read_file()
 
 
 async def put(resort_id: str, data: dict) -> None:
-    if _upstash():
-        await _redis("HSET", HASH_KEY, resort_id, json.dumps(data))
+    if backend() == "blob":
+        await _blob_put(resort_id, data)
         return
     d = _read_file()
     d[resort_id] = data
@@ -68,8 +101,8 @@ async def put(resort_id: str, data: dict) -> None:
 
 
 async def delete(resort_id: str) -> bool:
-    if _upstash():
-        return bool(await _redis("HDEL", HASH_KEY, resort_id))
+    if backend() == "blob":
+        return await _blob_delete(resort_id)
     d = _read_file()
     existed = d.pop(resort_id, None) is not None
     _write_file(d)
