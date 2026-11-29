@@ -37,6 +37,7 @@ export type Week = {
 export type CompareRow = {
   resort_id: string;
   name: string;
+  state?: string;
   rank: number;
   local_date: string;
   starts_tomorrow: boolean;

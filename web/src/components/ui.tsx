@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LEVELS, level, type Units } from "@/lib/format";
 import type { Label } from "@/lib/api";
+import { Cloud, Drop, Ice, Snowflake, Sun } from "./icons";
 
 export function levelClass(score: number | null | undefined): string {
   const l = level(score);
@@ -31,17 +32,18 @@ export function UnitToggle({ path, units }: { path: string; units: Units }) {
 
 export function Legend() {
   return (
-    <div className="legend" aria-label="Score legend">
+    <div className="legend" aria-label="Legend">
       {LEVELS.map((l, i) => (
         <span key={l.label}>
           <i className={`lv lv-${i}`} />
           {l.label} <span className="muted">{l.range}</span>
         </span>
       ))}
-      <span>
-        <i className="lv lv-none" />
-        Closed / no data
-      </span>
+      <span className="k"><Snowflake size={14} /> new snow</span>
+      <span className="k"><Sun size={14} /> above freezing</span>
+      <span className="k"><Ice size={14} /> refrozen</span>
+      <span className="k"><Drop size={14} /> rain</span>
+      <span className="k"><Cloud size={14} /> no change</span>
     </div>
   );
 }
@@ -58,7 +60,7 @@ export function Bar({ value, max }: { value: number; max: number }) {
 export function ErrorCard({ message }: { message: string }) {
   return (
     <div className="card" role="alert">
-      <h2>Couldn&apos;t load data</h2>
+      <h2 style={{ marginTop: 0 }}>Couldn&apos;t load data</h2>
       <p className="muted">{message}</p>
       <p className="muted small">The conditions service may be waking up. Reload the page in a few seconds.</p>
     </div>

@@ -1,9 +1,25 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApiError, getResortDetail, type DayScore, type ForecastDay } from "@/lib/api";
-import { dayName, depth, elevation, localizeText, monthDay, parseUnits, pct, rain, signed, signedSnow, snow, temp, wind, type Units } from "@/lib/format";
-import { Bar, ErrorCard, ScoreChip, UnitToggle, levelClass } from "@/components/ui";
+import {
+  dayName,
+  depth,
+  elevation,
+  localizeText,
+  monthDay,
+  parseUnits,
+  pct,
+  rain,
+  signed,
+  signedSnow,
+  snow,
+  temp,
+  wind,
+  type Units,
+} from "@/lib/format";
+import { Bar, ErrorCard, ScoreChip, levelClass } from "@/components/ui";
+import { Hero } from "@/components/hero";
+import { DayIcon, Layers, Lift, Snowflake, Thermo, Trail, Wind, dayKind } from "@/components/icons";
 
 const RESORTS = ["park-city", "vail", "northstar", "heavenly", "mammoth"];
 
@@ -22,14 +38,9 @@ const COMPONENT_LABELS: Record<string, [string, string]> = {
 
 export default function ResortPage({ params, searchParams }: PageProps<"/resorts/[id]">) {
   return (
-    <>
-      <Link href="/" className="back">
-        ← All resorts
-      </Link>
-      <Suspense fallback={<DetailSkeleton />}>
-        <Detail params={params} searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense fallback={<DetailSkeleton />}>
+      <Detail params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -48,242 +59,269 @@ async function Detail({
     data = await getResortDetail(id);
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) notFound();
-    return <ErrorCard message={e instanceof Error ? e.message : "Unknown error"} />;
+    return (
+      <>
+        <Hero path={`/resorts/${id}`} units={units} title="Resort" back />
+        <div className="container body">
+          <ErrorCard message={e instanceof Error ? e.message : "Unknown error"} />
+        </div>
+      </>
+    );
   }
   const { resort, score, conditions: c, forecast } = data;
   const fcByDate = new Map(forecast.days.map((d) => [d.date, d]));
-  const maxSnow = Math.max(15, ...score.days.map((d) => d.new_snow_cm ?? 0));
   const depthNote =
     c.scoring_depth_from && c.scoring_depth_from !== "base_depth"
-      ? `No base depth reported; showing ${c.scoring_depth_from === "snotel" ? "SNOTEL" : c.scoring_depth_from.replace("_depth", "")} depth`
+      ? `No base depth reported; mid-mountain`
       : `Mid ${depth(c.mid_depth_cm, units)} · summit ${depth(c.summit_depth_cm, units)}`;
+  const warnings = [...score.today.caps, ...score.today.notes, ...c.warnings];
+  const weekSnow = score.days.reduce((s, d) => s + (d.new_snow_cm ?? 0), 0);
+  const best = score.days.find((d) => d.date === score.week.best_day);
 
   return (
     <>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
-        <div>
-          <h1>{resort.name}</h1>
-          <p className="lede">
-            {resort.state} · base {elevation(resort.elevation_m.base, units)} · summit{" "}
-            {elevation(resort.elevation_m.summit, units)}
-          </p>
-        </div>
-        <UnitToggle path={`/resorts/${resort.id}`} units={units} />
-      </div>
-
-      {(c.warnings.length > 0 || score.today.notes.length > 0 || score.today.caps.length > 0) && (
-        <div className="notice" role="status">
-          <strong>Heads up</strong>
-          <ul>
-            {[...score.today.caps, ...score.today.notes, ...c.warnings].map((w) => (
-              <li key={w}>{localizeText(w, units)}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <section className="tiles" aria-label="Current conditions">
-        <div className="tile hero">
-          <div className="k">Today&apos;s score</div>
-          <div className="v">
-            {score.today.score ?? "–"}
-            <span className={`chip ${levelClass(score.today.score)}`}>{score.today.label}</span>
+      <Hero
+        path={`/resorts/${resort.id}`}
+        units={units}
+        back
+        eyebrow={`${resort.state} · ${elevation(resort.elevation_m.base, units)} → ${elevation(resort.elevation_m.summit, units)}`}
+        title={resort.name}
+      >
+        <div className="highlight">
+          <div>
+            <div className="label">This week</div>
+            <div className="big">
+              {score.week.score ?? "–"} · {score.week.label}
+            </div>
           </div>
-          <div className="s">Week {score.week.score ?? "–"} · {score.week.label}</div>
+          {best && (
+            <span className="stat">
+              Best day {dayName(best.date, score.local_date)} · {best.score}
+            </span>
+          )}
+          <span className="stat">
+            <Snowflake size={16} /> {snow(weekSnow, units)} of new snow
+          </span>
         </div>
-        <div className="tile">
-          <div className="k">Snow depth</div>
-          <div className="v">{depth(c.scoring_depth_cm, units)}</div>
-          <div className="s">{depthNote}</div>
-        </div>
-        <div className="tile">
-          <div className="k">Runs open</div>
-          <div className="v">{pct(c.runs_open_pct)}</div>
-          <div className="s">
-            {c.runs_open ?? "–"} of {c.runs_total ?? "–"} runs
-          </div>
-        </div>
-        <div className="tile">
-          <div className="k">Lifts open</div>
-          <div className="v">{pct(c.lifts_open_pct)}</div>
-          <div className="s">
-            {c.lifts_open ?? "–"} of {c.lifts_total ?? "–"} lifts
-          </div>
-        </div>
-        <div className="tile">
-          <div className="k">New snow, 72h</div>
-          <div className="v">{snow(c.new_snow_72h_cm, units)}</div>
-          <div className="s">Last 24h: {snow(c.new_snow_24h_cm, units)}</div>
-        </div>
-        {c.natural_snow?.snow_depth_cm != null && (
-          <div className="tile">
-            <div className="k">Natural snowpack</div>
-            <div className="v">{depth(c.natural_snow.snow_depth_cm, units)}</div>
-            <div className="s">SNOTEL station, {c.natural_snow.date}</div>
-          </div>
-        )}
-      </section>
+      </Hero>
 
-      <section className="card" aria-labelledby="breakdown">
-        <h2 id="breakdown">Why today scores {score.today.score ?? "–"}</h2>
-        <div className="bars">
-          {Object.entries(COMPONENT_LABELS).map(([key, [label, weight]]) => {
-            const v = score.today.components[key];
-            return (
-              <div key={key} style={{ display: "contents" }}>
-                <div className="lab">
-                  {label}
-                  <small>{weight}</small>
-                </div>
-                <Bar value={v ?? 0} max={100} />
-                <div className="val">{v ?? "–"}</div>
-              </div>
-            );
-          })}
-        </div>
-        <p className="muted small" style={{ marginBottom: 0 }}>
-          Each factor is scored 0–100, then weighted. Data confidence: {Math.round(c.confidence * 100)}% (sources:{" "}
-          {c.sources.join(", ") || "none"}).
-        </p>
-      </section>
+      <main className="container body">
+        <section className="stats" aria-label="Current conditions">
+          <div className="stat-tile">
+            <div className="k">Today</div>
+            <div className="v">
+              {score.today.score ?? "–"}
+              <span className={`chip ${levelClass(score.today.score)}`}>{score.today.label}</span>
+            </div>
+            <div className="s">{score.today.surface ?? "—"}</div>
+          </div>
+          <div className="stat-tile">
+            <div className="k"><Layers size={14} /> Snow depth</div>
+            <div className="v">{depth(c.scoring_depth_cm, units)}</div>
+            <div className="s">{depthNote}</div>
+          </div>
+          <div className="stat-tile">
+            <div className="k"><Trail size={14} /> Runs open</div>
+            <div className="v">{pct(c.runs_open_pct)}</div>
+            <div className="s">
+              {c.runs_open ?? "–"} of {c.runs_total ?? "–"}
+            </div>
+          </div>
+          <div className="stat-tile">
+            <div className="k"><Lift size={14} /> Lifts open</div>
+            <div className="v">{pct(c.lifts_open_pct)}</div>
+            <div className="s">
+              {c.lifts_open ?? "–"} of {c.lifts_total ?? "–"}
+            </div>
+          </div>
+          <div className="stat-tile">
+            <div className="k"><Snowflake size={14} /> Last 72 hours</div>
+            <div className="v">{snow(c.new_snow_72h_cm, units)}</div>
+            <div className="s">24h: {snow(c.new_snow_24h_cm, units)}</div>
+          </div>
+          {c.natural_snow?.snow_depth_cm != null && (
+            <div className="stat-tile">
+              <div className="k">Natural snowpack</div>
+              <div className="v">{depth(c.natural_snow.snow_depth_cm, units)}</div>
+              <div className="s">SNOTEL, {c.natural_snow.date ? monthDay(c.natural_snow.date) : "–"}</div>
+            </div>
+          )}
+        </section>
 
-      <section className="card" aria-labelledby="forecast">
-        <h2 id="forecast">Next 7 days, one day at a time</h2>
-        {score.starts_tomorrow && (
-          <p className="small" style={{ marginTop: 0 }}>
-            Today&apos;s ski day is over, so the forecast starts tomorrow. Today and tonight are already counted in
-            tomorrow&apos;s snow surface.
-          </p>
-        )}
-        <p className="muted small" style={{ marginTop: 0 }}>
-          Each day starts from the snow surface the day before. Overnight snow adds points; a day above freezing
-          followed by a cold night refreezes the snow and takes points away; grooming and skier traffic move the
-          surface back toward packed powder.
-        </p>
-        <div className="fc-wrap">
-          <table className="fc">
-            <thead>
-              <tr>
-                <th>Day</th>
-                <th>Score</th>
-                <th>Snow surface</th>
-                <th>New snow</th>
-                <th>High · overnight low</th>
-                <th>Base</th>
-                <th>Summit gusts</th>
-                <th>What changed</th>
-              </tr>
-            </thead>
-            <tbody>
-              {score.days.map((d) => (
-                <ForecastRow
-                  key={d.date}
-                  day={d}
-                  fc={fcByDate.get(d.date)}
-                  localDate={score.local_date}
-                  maxSnow={maxSnow}
-                  units={units}
-                />
+        {warnings.length > 0 && (
+          <div className="notice" role="status">
+            <strong>Heads up</strong>
+            <ul>
+              {warnings.map((w) => (
+                <li key={w}>{localizeText(w, units).replace(/^(\d{4}-\d{2}-\d{2}):/, (_, d) => `${dayName(d, score.local_date)} ${monthDay(d)}:`)}</li>
               ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="muted small" style={{ marginBottom: 0 }}>
-          Temperatures and the snow surface are at mid-mountain. New snow counts what falls from 4 pm the day before
-          to 4 pm that day (mid and summit average); hover it for the spread between weather models. The base adds
-          30% of new snow as it settles and loses some to melt and rain.
-        </p>
-      </section>
+            </ul>
+          </div>
+        )}
 
-      <p className="muted small">
-        Snow report updated {c.reported_at ? new Date(c.reported_at).toLocaleString("en-US", { timeZone: resort.timezone, dateStyle: "medium", timeStyle: "short" }) : "–"} (resort time).
-      </p>
+        <div className="section-head">
+          <h2>Next 7 days, one day at a time</h2>
+          <span className="muted small">
+            {score.starts_tomorrow ? "Starts tomorrow; tonight is already counted" : "Starting today"}
+          </span>
+        </div>
+        <div className="days">
+          {score.days.map((d) => (
+            <DayCard key={d.date} day={d} fc={fcByDate.get(d.date)} localDate={score.local_date} units={units} />
+          ))}
+        </div>
+        <p className="note">
+          Each day starts from the snow surface the day before. New snow adds points; a day above freezing followed by
+          a cold night refreezes the snow and takes points away; grooming and skier traffic move the surface back
+          toward packed powder. Surface and temperatures are at mid-mountain; new snow is 4 pm to 4 pm.
+        </p>
+
+        <div className="section-head">
+          <h2>Why today scores {score.today.score ?? "–"}</h2>
+          <span className="muted small">Confidence {Math.round(c.confidence * 100)}% · {c.sources.join(", ")}</span>
+        </div>
+        <section className="card">
+          <div className="bars">
+            {Object.entries(COMPONENT_LABELS).map(([key, [label, weight]]) => {
+              const v = score.today.components[key];
+              return (
+                <div key={key} style={{ display: "contents" }}>
+                  <div className="lab">
+                    {label}
+                    <small>{weight}</small>
+                  </div>
+                  <Bar value={v ?? 0} max={100} />
+                  <div className="val">{v ?? "–"}</div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+        <p className="note">
+          Snow report updated{" "}
+          {c.reported_at
+            ? new Date(c.reported_at).toLocaleString("en-US", { timeZone: resort.timezone, dateStyle: "medium", timeStyle: "short" })
+            : "–"}{" "}
+          (resort time).
+        </p>
+      </main>
     </>
   );
 }
 
-function ForecastRow({
+function DayCard({
   day,
   fc,
   localDate,
-  maxSnow,
   units,
 }: {
   day: DayScore;
   fc: ForecastDay | undefined;
   localDate: string;
-  maxSnow: number;
   units: Units;
 }) {
-  const mid = fc?.bands.mid;
-  const summit = fc?.bands.summit;
-  const range = mid?.new_snow_range_cm;
-  const why = [...day.adjustments.map((a) => `${signed(a.points)} ${a.reason}`), ...day.caps.map((c) => `Capped: ${c}`)];
+  const kind = dayKind(day);
+  const gust = fc?.bands.summit?.wind_gust_max_kmh ?? fc?.bands.mid?.wind_gust_max_kmh;
+  const range = fc?.bands.mid?.new_snow_range_cm;
   return (
-    <tr>
-      <td>
-        <strong>{dayName(day.date, localDate)}</strong> <span className="muted">{monthDay(day.date)}</span>
-      </td>
-      <td>
+    <article className="day" aria-label={`${dayName(day.date, localDate)} ${monthDay(day.date)}`}>
+      <div className="date">
+        <div className="wd">{dayName(day.date, localDate)}</div>
+        <div className="md">{monthDay(day.date)}</div>
+      </div>
+      <div className={`kind k-${kind}`}>
+        <DayIcon kind={kind} size={22} />
+      </div>
+      <div className="surface">
+        <div className="surface-name">{day.surface}</div>
+        <div className="sbar" title="Snow surface score, carried from the day before">
+          <Bar value={day.surface_score} max={100} />
+          <span className="num">
+            {day.surface_score} ({signed(day.surface_change)})
+          </span>
+        </div>
+      </div>
+      <div className="metrics">
+        <div className="m" title={range ? `Weather models at mid: ${snow(range[0], units)} – ${snow(range[1], units)}` : undefined}>
+          <span><Snowflake size={12} /> New snow</span>
+          <b>{snow(day.new_snow_cm, units)}</b>
+        </div>
+        <div className="m">
+          <span><Thermo size={12} /> High · low</span>
+          <b>
+            {temp(day.high_c, units)} · {temp(day.overnight_low_c, units)}
+          </b>
+        </div>
+        <div className="m">
+          <span><Layers size={12} /> Base</span>
+          <b>
+            {depth(day.base_cm, units)}
+            {day.base_change_cm ? (
+              <>
+                {" "}
+                <span className="muted small">({signedSnow(day.base_change_cm, units)})</span>
+              </>
+            ) : null}
+          </b>
+        </div>
+        <div className="m">
+          <span><Wind size={12} /> Gusts</span>
+          <b>{wind(gust, units)}</b>
+        </div>
+      </div>
+      <div className="score-col">
         <ScoreChip score={day.score} label={day.label} />
         {day.score_change !== null && (
-          <div className="muted small num" title="Change from the day before">
-            {day.score_change > 0 ? "▲" : day.score_change < 0 ? "▼" : "•"} {signed(day.score_change)}
+          <div className="delta">
+            {day.score_change > 0 ? "▲" : day.score_change < 0 ? "▼" : "•"} {signed(day.score_change)} vs day before
           </div>
         )}
-      </td>
-      <td>
-        <div>{day.surface}</div>
-        <div className="muted small num">
-          {day.surface_score}/100 ({signed(day.surface_change)})
+      </div>
+      {(day.adjustments.length > 0 || day.caps.length > 0 || day.rain_mm >= 0.5) && (
+        <div className="why">
+          {day.adjustments.map((a) => (
+            <span key={a.reason}>
+              <b>{signed(a.points)}</b> {localizeText(a.reason, units)}
+            </span>
+          ))}
+          {day.caps.map((cap) => (
+            <span key={cap}>
+              <b>Capped</b> {localizeText(cap, units)}
+            </span>
+          ))}
+          {day.rain_mm >= 0.5 && !day.adjustments.some((a) => a.reason.startsWith("Rain")) && (
+            <span>Rain {rain(day.rain_mm, units)}</span>
+          )}
         </div>
-      </td>
-      <td>
-        <div className="snowbar" title={range ? `Models at mid: ${snow(range[0], units)} – ${snow(range[1], units)}` : undefined}>
-          <Bar value={day.new_snow_cm ?? 0} max={maxSnow} />
-          <span className="num">{snow(day.new_snow_cm, units)}</span>
-        </div>
-        {day.rain_mm >= 0.5 && <div className="muted small">Rain {rain(day.rain_mm, units)}</div>}
-      </td>
-      <td className="num">
-        {temp(day.high_c, units)}
-        {day.melts && <span className="tag" title="Above freezing: snow softens">melt</span>} ·{" "}
-        {temp(day.overnight_low_c, units)}
-        {day.refreezes && <span className="tag" title="Hard freeze after a melt day">refreeze</span>}
-      </td>
-      <td className="num">
-        {depth(day.base_cm, units)}
-        {day.base_change_cm ? (
-          <div className="muted small">{signedSnow(day.base_change_cm, units)}</div>
-        ) : null}
-      </td>
-      <td className="num">{wind(summit?.wind_gust_max_kmh ?? mid?.wind_gust_max_kmh, units)}</td>
-      <td className="caps">
-        {why.length ? (
-          <ul className="why">
-            {why.map((w) => (
-              <li key={w}>{localizeText(w, units)}</li>
-            ))}
-          </ul>
-        ) : (
-          "No change"
-        )}
-      </td>
-    </tr>
+      )}
+    </article>
   );
 }
 
 function DetailSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading resort">
-      <div className="skeleton" style={{ height: 32, width: 260, marginBottom: 24 }} />
-      <div className="tiles">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="skeleton" style={{ height: 96 }} />
-        ))}
-      </div>
-      <div className="skeleton" style={{ height: 220, marginBottom: 20 }} />
-      <div className="skeleton" style={{ height: 320 }} />
-    </div>
+    <>
+      <header className="hero" aria-busy="true">
+        <div className="hero-inner container">
+          <div className="hero-bar">
+            <span className="brand">PowPred</span>
+          </div>
+          <div className="skeleton" style={{ height: 44, width: 280, opacity: 0.3 }} />
+          <div style={{ height: 70 }} />
+        </div>
+      </header>
+      <main className="container body">
+        <div className="stats">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="skeleton" style={{ height: 100 }} />
+          ))}
+        </div>
+        <div className="days" style={{ marginTop: 28 }}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="skeleton" style={{ height: 96 }} />
+          ))}
+        </div>
+      </main>
+    </>
   );
 }

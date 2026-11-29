@@ -99,6 +99,7 @@ async def compare(
         row = {
             "resort_id": rid,
             "name": get_resort(rid)["name"],
+            "state": get_resort(rid)["state"],
             "local_date": s.get("local_date"),
             "starts_tomorrow": s.get("starts_tomorrow"),
             "today": {k: s["today"].get(k) for k in ("score", "label", "surface")},
