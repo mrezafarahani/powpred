@@ -216,18 +216,16 @@ function ResortCard({
         <div className="week">
           <div className="n">{r.week.score ?? "–"}</div>
           <div className="l">Week · {r.week.label}</div>
+          {trend && (
+            <span
+              className={`trend ${trend.dir}`}
+              title={`Scores change by ${trend.perDay >= 0 ? "+" : ""}${trend.perDay.toFixed(1)} points a day on average over the 7 days`}
+            >
+              {TREND_ARROW[trend.dir]} {trend.label}
+            </span>
+          )}
         </div>
       </div>
-      {trend && (
-        <div style={{ marginTop: 10 }}>
-          <span
-            className={`trend ${trend.dir}`}
-            title={`Scores change by ${trend.perDay >= 0 ? "+" : ""}${trend.perDay.toFixed(1)} points a day on average over the 7 days`}
-          >
-            {TREND_ARROW[trend.dir]} {trend.label}
-          </span>
-        </div>
-      )}
       <div className="rc-meta">
         <span>
           <Layers size={15} /> Base <b>{depth(r.base_cm, units)}</b>

@@ -158,7 +158,8 @@ a { color: var(--accent); }
 .rank.first { background: var(--lv4); color: var(--lv4-ink); border: 0; }
 .rc-name { font-weight: 800; font-size: 1.12rem; letter-spacing: -0.01em; line-height: 1.2; }
 .rc-sub { color: var(--text-2); font-size: 0.8rem; }
-.week { text-align: right; }
+.week { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.week .trend { margin-top: 4px; }
 .week .n { font-size: 1.9rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
 .week .l { font-size: 0.72rem; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
 .rc-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 14px 0 14px; font-size: 0.86rem; color: var(--text-2); }
