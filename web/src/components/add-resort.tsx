@@ -22,19 +22,31 @@ export function AddResort({ units, mine }: { units: string; mine: string[] }) {
   const router = useRouter();
   const { isSignedIn } = useAuth();
   const inputId = useId();
+  const boxRef = useRef<HTMLDivElement>(null);
   const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
   const [hits, setHits] = useState<Hit[]>([]);
   const [searching, setSearching] = useState(false);
   const [status, setStatus] = useState<{ kind: "info" | "error"; text: string } | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const seq = useRef(0);
-
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Close the results when the user clicks or taps outside the search box.
+  useEffect(() => {
+    function onDown(e: PointerEvent) {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, []);
 
   // Debounced search, run from the input's change handler.
   function onQuery(value: string) {
     setQ(value);
+    setOpen(true);
+    setStatus(null);
     if (timer.current) clearTimeout(timer.current);
     const term = value.trim();
     const mineSeq = ++seq.current;
@@ -72,74 +84,72 @@ export function AddResort({ units, mine }: { units: string; mine: string[] }) {
       }
       track("resort_added", { resort: result.id, new_to_app: !hit.tracked_id });
       setStatus({ kind: "info", text: `${result.name ?? hit.name} is on your page.` });
-      onQuery("");
+      setQ("");
+      setHits([]);
       router.refresh();
     });
   }
 
-  if (isSignedIn === false) {
-    return (
-      <section className="card add-resort" aria-labelledby={`${inputId}-h`}>
-        <h2 id={`${inputId}-h`}>Build your own page</h2>
-        <p className="muted small">
-          Sign in with Google or Apple to pick your own resorts from 389 in the US and Canada. Your list is saved to
-          your account and only you see it.
-        </p>
-        <SignInButton mode="modal">
-          <button className="btn" onClick={() => track("sign_in_click", { from: "build_page" })}>Sign in to start</button>
-        </SignInButton>
-      </section>
-    );
-  }
+  const showList = open && q.trim().length >= 2;
 
   return (
-    <section className="card add-resort" aria-labelledby={`${inputId}-h`}>
-      <h2 id={`${inputId}-h`}>Add a resort to your page</h2>
-      <p className="muted small">
-        Search 389 resorts in the US and Canada. Remove one with the ★ on its card.
-      </p>
-      <label htmlFor={inputId} className="sr-only">
-        Resort name or state
+    <div className="ctl search-ctl" ref={boxRef} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      <label htmlFor={inputId} className="ctl-label">
+        Find a resort
       </label>
       <input
         id={inputId}
         className="search"
         type="search"
-        placeholder="Search by resort, state or province, e.g. Jackson Hole, Whistler, Vermont"
+        placeholder="Resort, state or province"
         value={q}
         onChange={(e) => onQuery(e.target.value)}
+        onFocus={() => setOpen(true)}
         autoComplete="off"
+        aria-controls={`${inputId}-list`}
       />
       {status && (
         <p className={`status ${status.kind}`} role={status.kind === "error" ? "alert" : "status"}>
           {status.text}
         </p>
       )}
-      {q.trim().length >= 2 && (
-        <ul className="hits" aria-busy={searching}>
+      {showList && (
+        <ul className="hits" id={`${inputId}-list`} aria-busy={searching}>
+          {searching && hits.length === 0 && <li className="muted small">Searching…</li>}
           {hits.length === 0 && !searching && <li className="muted small">No resorts match “{q.trim()}”.</li>}
           {hits.map((h) => (
             <li key={h.path}>
               <div>
-                <div className="hit-name">{h.name}</div>
+                <div className="hit-name">
+                  {h.tracked_id ? <Link href={`/resorts/${h.tracked_id}?units=${units}`}>{h.name}</Link> : h.name}
+                </div>
                 <div className="muted small">
                   {h.region}, {h.country === "CA" ? "Canada" : "USA"} <PassTags passes={h.passes} compact />
                 </div>
               </div>
               {h.tracked_id && mine.includes(h.tracked_id) ? (
                 <Link className="btn ghost" href={`/resorts/${h.tracked_id}?units=${units}`}>
-                  On your page · view
+                  View
                 </Link>
-              ) : (
-                <button className="btn" onClick={() => add(h)} disabled={adding !== null}>
+              ) : isSignedIn ? (
+                <button type="button" className="btn" onClick={() => add(h)} disabled={adding !== null}>
                   {adding === h.path ? "Adding…" : "Add"}
                 </button>
+              ) : (
+                <SignInButton mode="modal">
+                  <button type="button" className="btn ghost" onClick={() => track("sign_in_click", { from: "search_add" })}>
+                    Sign in to add
+                  </button>
+                </SignInButton>
               )}
             </li>
           ))}
+          {!isSignedIn && hits.length > 0 && (
+            <li className="hits-foot muted small">Sign in with Google or Apple to build your own list. Only you see it.</li>
+          )}
         </ul>
       )}
-    </section>
+    </div>
   );
 }
 

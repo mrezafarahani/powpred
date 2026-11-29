@@ -5,7 +5,6 @@ import { dayName, depth, monthDay, parseUnits, signed, snow, temp, type Units } 
 import { ErrorCard, Legend, levelClass } from "@/components/ui";
 import { Hero } from "@/components/hero";
 import { DayIcon, Layers, Snowflake, dayKind } from "@/components/icons";
-import { AddResort } from "@/components/add-resort";
 import { Controls } from "@/components/controls";
 import { SORTS, parsePassFilter, type PassFilter, type SortKey } from "@/lib/sorts";
 import { Bar, PassTags } from "@/components/ui";
@@ -128,11 +127,6 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
       </Hero>
 
       <main className="container body">
-        {pool.some((r) => r.starts_tomorrow) && (
-          <p className="note" style={{ margin: "0 2px 12px", color: "var(--hero-ink-2)" }}>
-            Today&apos;s ski day is over, so the week starts tomorrow. Tonight&apos;s weather is already counted.
-          </p>
-        )}
         <Controls
           units={units}
           sort={sort}
@@ -148,10 +142,16 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
           signedIn={!!userId}
           myCount={mineView ? pool.length : stars.length}
           featuredCount={FEATURED.length}
+          mine={stars}
         />
+        {pool.some((r) => r.starts_tomorrow) && (
+          <p className="note day-note">
+            Today&apos;s ski day is over, so the week starts tomorrow. Tonight&apos;s weather is already counted.
+          </p>
+        )}
         {mineView && pool.length === 0 ? (
           <div className="card empty">
-            Your page is empty. Search below to add resorts, or switch Show to Featured.
+            Your page is empty. Search above to add resorts, or switch Show to Featured.
           </div>
         ) : shown.length === 0 ? (
           <div className="card empty">
@@ -177,7 +177,6 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
           Score 50+ is skiable. ▲/▼ show a rise or fall of 3+ points from the day before; the badge shows the direction
           of the whole week. Week score = 40% best day + 40% average + 20% share of days scoring 70+.
         </p>
-        <AddResort units={units} mine={stars} />
         {userId && <EmailToggle on={emailOn} />}
       </main>
     </>

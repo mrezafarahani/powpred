@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
 import { PASS_OPTIONS, SORTS, type PassFilter, type SortKey } from "@/lib/sorts";
 import { track } from "@vercel/analytics";
+import { AddResort } from "./add-resort";
 
 type Filters = { sort: SortKey; day: string; state: string; pass: PassFilter[]; view: string };
 
@@ -22,7 +23,9 @@ export function Controls({
   signedIn,
   myCount,
   featuredCount,
+  mine,
 }: Filters & {
+  mine: string[];
   signedIn: boolean;
   myCount: number;
   featuredCount: number;
@@ -66,6 +69,7 @@ export function Controls({
 
   return (
     <form className="controls" aria-busy={pending} onSubmit={(e) => e.preventDefault()}>
+      <AddResort units={units} mine={mine} />
       {signedIn && (
         <label>
           Show

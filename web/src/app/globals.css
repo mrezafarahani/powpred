@@ -194,15 +194,15 @@ a { color: var(--accent); }
 .hero-passes .pass-none { color: var(--hero-ink-2); border-color: var(--glass-border); }
 
 /* sort & filter */
-.controls { --ctl-h: 40px; --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a96a8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: flex-end; margin: 0 0 16px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
-.controls label, .ctl { display: flex; flex-direction: column; gap: 6px; margin: 0; }
-.controls label, .ctl-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.2; color: var(--text-2); }
-.controls select, .multi summary { -webkit-appearance: none; appearance: none; box-sizing: border-box; display: flex; align-items: center; height: var(--ctl-h); min-width: 160px; margin: 0; padding: 0 36px 0 12px; font: inherit; font-size: 0.9rem; font-weight: 500; line-height: 1.2; text-transform: none; letter-spacing: 0; color: var(--text); background: var(--surface-2) var(--chev) no-repeat right 12px center / 12px 8px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: border-color .15s; }
+.controls { --ctl-h: 34px; --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a96a8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; margin: 0 0 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.controls label, .ctl { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.controls label, .ctl-label { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.2; color: var(--text-2); }
+.controls select, .multi summary { -webkit-appearance: none; appearance: none; box-sizing: border-box; display: flex; align-items: center; height: var(--ctl-h); min-width: 130px; margin: 0; padding: 0 30px 0 10px; font: inherit; font-size: 0.85rem; font-weight: 500; line-height: 1.2; text-transform: none; letter-spacing: 0; color: var(--text); background: var(--surface-2) var(--chev) no-repeat right 10px center / 10px 7px; border: 1px solid var(--border); border-radius: 9px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: border-color .15s; }
 .controls select:hover, .multi summary:hover { border-color: var(--text-2); }
 .controls select:focus-visible, .multi summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .controls select option { color: var(--text); background: var(--surface); }
 .multi { position: relative; }
-.multi summary { list-style: none; max-width: 260px; }
+.multi summary { list-style: none; max-width: 220px; }
 .multi summary::-webkit-details-marker { display: none; }
 .multi[open] summary { border-color: var(--accent); }
 .multi fieldset { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; margin: 0; padding: 6px; min-width: 210px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); display: grid; gap: 2px; }
@@ -210,6 +210,16 @@ a { color: var(--accent); }
 .check:hover { background: var(--surface-2); }
 .check input { width: 16px; height: 16px; accent-color: var(--accent); }
 .check .pass { justify-self: start; }
+.search-ctl { position: relative; flex: 1 1 240px; min-width: 200px; }
+.controls .search { height: var(--ctl-h); padding: 0 10px; font-size: 0.85rem; border-radius: 9px; }
+.search-ctl .status { position: absolute; top: 100%; left: 0; margin: 4px 0 0; font-size: 0.78rem; white-space: nowrap; }
+.search-ctl .hits { position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; right: 0; min-width: 300px; max-height: min(60vh, 420px); overflow-y: auto; margin: 0; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); text-transform: none; letter-spacing: 0; font-weight: 400; }
+.search-ctl .hits li { padding: 8px 10px; font-size: 0.88rem; }
+.search-ctl .hits .btn { padding: 6px 12px; font-size: 0.8rem; white-space: nowrap; }
+.search-ctl .hits .hits-foot { background: none; justify-content: center; text-align: center; }
+.hit-name a { color: inherit; text-decoration: none; }
+.hit-name a:hover { text-decoration: underline; }
+.day-note { margin: -4px 2px 12px; }
 .controls .count { margin-left: auto; line-height: var(--ctl-h); font-size: 0.82rem; color: var(--text-2); }
 .controls .reset { height: var(--ctl-h); font-size: 0.82rem; }
 .empty { text-align: center; color: var(--text-2); padding: 28px; }
@@ -384,7 +394,7 @@ body { -webkit-tap-highlight-color: transparent; padding-left: env(safe-area-ins
 footer { padding-bottom: max(40px, calc(env(safe-area-inset-bottom) + 16px)); }
 @media (pointer: coarse) {
   /* iPhones zoom into inputs smaller than 16px; keep the page still. */
-  .controls select, .multi summary, .search { font-size: 16px; }
+  .controls select, .multi summary, .search, .controls .search { font-size: 16px; }
   .star { width: 42px; height: 42px; }
   .rc-star { top: 8px; right: 6px; }
   .toggle a { padding: 8px 14px; }
@@ -398,6 +408,8 @@ footer { padding-bottom: max(40px, calc(env(safe-area-inset-bottom) + 16px)); }
   .controls select, .multi summary { min-width: 0; width: 100%; }
   .controls .ctl, .controls label { min-width: 0; }
   .controls .count { grid-column: 1 / -1; margin-left: 0; line-height: 1.4; }
+  .search-ctl { grid-column: 1 / -1; min-width: 0; }
+  .search-ctl .hits { min-width: 0; }
   .multi summary { max-width: none; }
   .multi fieldset { min-width: 100%; }
   .cams { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
