@@ -6,6 +6,10 @@ import { ErrorCard, Legend, levelClass } from "@/components/ui";
 import { Hero } from "@/components/hero";
 import { DayIcon, Layers, Snowflake, dayKind } from "@/components/icons";
 import { AddResort } from "@/components/add-resort";
+import { Controls } from "@/components/controls";
+import { SORTS, type SortKey } from "@/lib/sorts";
+import { Bar } from "@/components/ui";
+import { TREND_ARROW, trendOf } from "@/lib/trend";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -16,9 +20,28 @@ export default function Home({ searchParams }: PageProps<"/">) {
 }
 
 const weekSnow = (r: CompareRow) => r.days.reduce((s, d) => s + (d.new_snow_cm ?? 0), 0);
+const bestDay = (r: CompareRow) => Math.max(-1, ...r.days.map((d) => d.score ?? -1));
+const trendValue = (r: CompareRow) => trendOf(r.days.map((d) => d.score))?.perDay ?? -99;
+
+const SORT_VALUE: Record<SortKey, (r: CompareRow) => number> = {
+  week: (r) => r.week.score ?? -1,
+  next: (r) => r.days[0]?.score ?? -1,
+  best: bestDay,
+  snow: weekSnow,
+  base: (r) => r.base_cm ?? -1,
+  terrain: (r) => r.runs_open_pct ?? -1,
+  trend: trendValue,
+};
+
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
-  const units = parseUnits((await searchParams).units);
+  const sp = await searchParams;
+  const units = parseUnits(sp.units);
+  const sortParam = one(sp.sort);
+  const sort: SortKey = SORTS.some((s) => s.key === sortParam) ? (sortParam as SortKey) : "week";
+  const dayFilter = one(sp.day);
+  const stateFilter = one(sp.state);
   let data;
   try {
     data = await getCompare();
@@ -39,6 +62,14 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   const top = data.resorts[0];
   const topBest = top?.days.find((d) => d.date === top.week.best_day);
   const snowiest = [...data.resorts].sort((a, b) => weekSnow(b) - weekSnow(a))[0];
+
+  const allDates = [...new Set(data.resorts.flatMap((r) => r.days.map((d) => d.date)))].sort();
+  const states = [...new Set(data.resorts.map((r) => r.state ?? "").filter(Boolean))].sort();
+  const shown = data.resorts
+    .filter((r) => !stateFilter || r.state === stateFilter)
+    .filter((r) => !dayFilter || (r.days.find((d) => d.date === dayFilter)?.score ?? 0) >= 50)
+    .sort((a, b) => SORT_VALUE[sort](b) - SORT_VALUE[sort](a) || a.rank - b.rank);
+  const dayLabel = dayFilter ? `${dayName(dayFilter, localDate)} ${monthDay(dayFilter)}` : "";
 
   return (
     <>
@@ -80,15 +111,38 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
             Today&apos;s ski day is over, so the week starts tomorrow. Tonight&apos;s weather is already counted.
           </p>
         )}
-        <div className="resort-grid">
-          {data.resorts.map((r) => (
-            <ResortCard key={r.resort_id} r={r} units={units} localDate={localDate} />
-          ))}
-        </div>
+        <Controls
+          units={units}
+          sort={sort}
+          day={dayFilter}
+          state={stateFilter}
+          days={allDates.map((d) => ({ value: d, label: `${dayName(d, localDate)} ${monthDay(d)}` }))}
+          states={states}
+          shown={shown.length}
+          total={data.resorts.length}
+        />
+        {shown.length === 0 ? (
+          <div className="card empty">
+            No resorts match{dayLabel ? ` — none score 50+ on ${dayLabel}` : ""}. Try another day or clear the filters.
+          </div>
+        ) : (
+          <div className="resort-grid">
+            {shown.map((r, i) => (
+              <ResortCard
+                key={r.resort_id}
+                r={r}
+                position={i + 1}
+                units={units}
+                localDate={localDate}
+                highlight={dayFilter}
+              />
+            ))}
+          </div>
+        )}
         <Legend />
         <p className="note">
-          Score 50+ is skiable. Week score = 40% best day + 40% average + 20% share of days scoring 70+. Hover a day
-          for details, or open a resort for the day-by-day breakdown.
+          Score 50+ is skiable. ▲/▼ show a rise or fall of 3+ points from the day before; the badge shows the direction
+          of the whole week. Week score = 40% best day + 40% average + 20% share of days scoring 70+.
         </p>
         <AddResort units={units} />
       </main>
@@ -96,12 +150,26 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
   );
 }
 
-function ResortCard({ r, units, localDate }: { r: CompareRow; units: Units; localDate?: string }) {
+function ResortCard({
+  r,
+  position,
+  units,
+  localDate,
+  highlight,
+}: {
+  r: CompareRow;
+  position: number;
+  units: Units;
+  localDate?: string;
+  highlight?: string;
+}) {
   const total = weekSnow(r);
+  const trend = trendOf(r.days.map((d) => d.score));
+  const notOpen = r.season_open_date && localDate && r.season_open_date.slice(0, 10) > localDate;
   return (
     <Link href={`/resorts/${r.resort_id}?units=${units}`} className="card resort-card">
       <div className="rc-top">
-        <div className={`rank${r.rank === 1 ? " first" : ""}`}>{r.rank}</div>
+        <div className={`rank${position === 1 ? " first" : ""}`}>{position}</div>
         <div>
           <div className="rc-name">{r.name}</div>
           <div className="rc-sub">
@@ -115,6 +183,16 @@ function ResortCard({ r, units, localDate }: { r: CompareRow; units: Units; loca
           <div className="l">Week · {r.week.label}</div>
         </div>
       </div>
+      {trend && (
+        <div style={{ marginTop: 10 }}>
+          <span
+            className={`trend ${trend.dir}`}
+            title={`Scores change by ${trend.perDay >= 0 ? "+" : ""}${trend.perDay.toFixed(1)} points a day on average over the 7 days`}
+          >
+            {TREND_ARROW[trend.dir]} {trend.label}
+          </span>
+        </div>
+      )}
       <div className="rc-meta">
         <span>
           <Layers size={15} /> Base <b>{depth(r.base_cm, units)}</b>
@@ -126,16 +204,43 @@ function ResortCard({ r, units, localDate }: { r: CompareRow; units: Units; loca
           <Snowflake size={15} /> 7-day snow <b>{snow(total, units)}</b>
         </span>
       </div>
+      <div className="rc-terrain" title={notOpen ? "Not open yet: latest report" : "From the latest snow report"}>
+        <span>Runs</span>
+        <Bar value={r.runs_open_pct ?? 0} max={100} />
+        <b>{r.runs_open_pct != null ? `${Math.round(r.runs_open_pct)}%` : "–"}</b>
+        <span>Lifts</span>
+        <Bar value={r.lifts_open_pct ?? 0} max={100} />
+        <b>{r.lifts_open_pct != null ? `${Math.round(r.lifts_open_pct)}%` : "–"}</b>
+      </div>
+      {notOpen && (
+        <div className="rc-sub" style={{ margin: "-6px 0 12px" }}>
+          Opens {monthDay(r.season_open_date!.slice(0, 10))}
+        </div>
+      )}
       <div className="strip" role="list" aria-label={`${r.name} next 7 days`}>
         {r.days.map((d) => (
-          <StripDay key={d.date} d={d} units={units} localDate={localDate} name={r.name} />
+          <StripDay key={d.date} d={d} units={units} localDate={localDate} name={r.name} highlight={d.date === highlight} />
         ))}
       </div>
     </Link>
   );
 }
 
-function StripDay({ d, units, localDate, name }: { d: CompareDay; units: Units; localDate?: string; name: string }) {
+function StripDay({
+  d,
+  units,
+  localDate,
+  name,
+  highlight,
+}: {
+  d: CompareDay;
+  units: Units;
+  localDate?: string;
+  name: string;
+  highlight?: boolean;
+}) {
+  const ch = d.score_change;
+  const dir = ch === null || ch === undefined || Math.abs(ch) < 3 ? null : ch > 0 ? "up" : "down";
   const kind = dayKind(d);
   const day = dayName(d.date, localDate);
   const short = day === "Tomorrow" ? "Tmrw" : day === "Today" ? "Today" : day;
@@ -146,14 +251,25 @@ function StripDay({ d, units, localDate, name }: { d: CompareDay; units: Units; 
     `Surface: ${d.surface}`,
     `New snow ${snow(d.new_snow_cm, units)} · base ${depth(d.base_cm, units)}`,
     `High ${temp(d.high_c, units)} · overnight ${temp(d.overnight_low_c, units)}`,
+    ...(d.caps ?? []).map((c) => `Capped: ${c}`),
+    ...(d.notes ?? []),
   ].join("\n");
   return (
-    <div className={`sday k-${kind}`} role="listitem" data-tip={tip} aria-label={tip.replace(/\n/g, ", ")}>
+    <div
+      className={`sday k-${kind}`}
+      role="listitem"
+      data-tip={tip}
+      aria-label={tip.replace(/\n/g, ", ")}
+      style={highlight ? { outline: "2px solid var(--accent)", outlineOffset: -2 } : undefined}
+    >
       <span className="wd">{short}</span>
       <span className="ic">
         <DayIcon kind={kind} size={18} />
       </span>
       <span className={`sc ${levelClass(d.score)}`}>{d.score ?? "–"}</span>
+      <span className={`tr ${dir ?? ""}`} aria-hidden="true">
+        {dir ? `${dir === "up" ? "▲" : "▼"}${Math.abs(ch!)}` : ""}
+      </span>
       <span className="ex">{extra || " "}</span>
     </div>
   );

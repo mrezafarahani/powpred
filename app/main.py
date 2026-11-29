@@ -16,7 +16,8 @@ from .units import convert
 Units = Literal["metric", "imperial", "both"]
 
 DAY_SUMMARY = ("date", "score", "label", "score_change", "new_snow_cm", "base_cm", "surface",
-               "surface_score", "high_c", "overnight_low_c", "snows", "melts", "refreezes")
+               "surface_score", "high_c", "overnight_low_c", "snows", "melts", "refreezes",
+               "runs_open_pct", "lifts_open_pct", "caps", "notes")
 
 
 @asynccontextmanager
@@ -115,6 +116,9 @@ async def compare(
     for rid in resort_ids:
         await _resort_or_404(rid)
     scores = await asyncio.gather(*(service.score(rid) for rid in resort_ids))
+    conds = await asyncio.gather(*(service.conditions(rid) for rid in resort_ids))
+    cond_terrain = {rid: (c.get("runs_open_pct"), c.get("lifts_open_pct"), c.get("season_open_date"))
+                    for rid, c in zip(resort_ids, conds)}
     rows = []
     for rid, s in zip(resort_ids, scores):
         row = {
@@ -127,6 +131,9 @@ async def compare(
             "today": {k: s["today"].get(k) for k in ("score", "label", "surface")},
             "week": s["week"],
             "base_cm": s["days"][0].get("base_cm") if s["days"] else None,
+            "runs_open_pct": cond_terrain[rid][0],
+            "lifts_open_pct": cond_terrain[rid][1],
+            "season_open_date": cond_terrain[rid][2],
             "days": [{k: d.get(k) for k in DAY_SUMMARY} for d in s["days"]],
             "confidence": s["confidence"],
         }

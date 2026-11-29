@@ -103,7 +103,7 @@ async def score(resort_id: str) -> dict:
         today = days[0] if days else None
         today_state = model["days"][0] if model["days"] else None
         before = model["recent"]
-    day_scores = scoring.forecast_scores(cond, days, model["days"])
+    day_scores = scoring.forecast_scores(cond, days, model["days"], fc.get("local_date"))
     return {
         "local_date": fc.get("local_date"),
         "starts_tomorrow": starts_tomorrow,

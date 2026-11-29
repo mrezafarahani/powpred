@@ -20,6 +20,7 @@ import {
 import { Bar, ErrorCard, ScoreChip, levelClass } from "@/components/ui";
 import { Hero } from "@/components/hero";
 import { RemoveResort } from "@/components/add-resort";
+import { TREND_ARROW, trendOf } from "@/lib/trend";
 import { DayIcon, Layers, Lift, Snowflake, Thermo, Trail, Wind, dayKind } from "@/components/icons";
 
 // Built-in resorts are prerendered; resorts added later render on demand.
@@ -80,6 +81,7 @@ async function Detail({
   const warnings = [...score.today.caps, ...score.today.notes, ...c.warnings];
   const weekSnow = score.days.reduce((s, d) => s + (d.new_snow_cm ?? 0), 0);
   const best = score.days.find((d) => d.date === score.week.best_day);
+  const trend = trendOf(score.days.map((d) => d.score));
 
   return (
     <>
@@ -105,6 +107,12 @@ async function Detail({
           <span className="stat">
             <Snowflake size={16} /> {snow(weekSnow, units)} of new snow
           </span>
+          {trend && (
+            <span className="stat">
+              {TREND_ARROW[trend.dir]} {trend.label} ({trend.perDay >= 0 ? "+" : ""}
+              {trend.perDay.toFixed(1)} a day)
+            </span>
+          )}
         </div>
       </Hero>
 
@@ -281,7 +289,7 @@ function DayCard({
           </div>
         )}
       </div>
-      {(day.adjustments.length > 0 || day.caps.length > 0 || day.rain_mm >= 0.5) && (
+      {(day.adjustments.length > 0 || day.caps.length > 0 || (day.notes?.length ?? 0) > 0 || day.rain_mm >= 0.5) && (
         <div className="why">
           {day.adjustments.map((a) => (
             <span key={a.reason}>
@@ -292,6 +300,9 @@ function DayCard({
             <span key={cap}>
               <b>Capped</b> {localizeText(cap, units)}
             </span>
+          ))}
+          {(day.notes ?? []).map((n) => (
+            <span key={n}>{n}</span>
           ))}
           {day.rain_mm >= 0.5 && !day.adjustments.some((a) => a.reason.startsWith("Rain")) && (
             <span>Rain {rain(day.rain_mm, units)}</span>

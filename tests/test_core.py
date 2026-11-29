@@ -350,3 +350,25 @@ def test_blob_backend_one_blob_per_resort(monkeypatch):
         assert list(await kv.load_all()) == ["jackson-hole"]
 
     asyncio.run(run())
+
+
+def test_limited_terrain_caps_day_and_today():
+    d = date(2026, 12, 5)
+    day = _day(d, snow=30)
+    early = {**COND, "runs_open_pct": 2, "lifts_open_pct": 18}
+    s = scoring.day_score(day, early, _run([day])[0])
+    assert s["score"] <= 55 and any("Limited terrain" in c for c in s["caps"])
+    full = scoring.day_score(day, COND, _run([day])[0])
+    assert full["score"] > s["score"]
+
+
+def test_not_open_yet_assumes_opening_day_terrain():
+    d = date(2026, 12, 4)
+    day = _day(d, snow=30)
+    cond = {**COND, "season_open_date": "2026-12-04", "runs_open_pct": 49, "lifts_open_pct": 46}
+    st = _run([day])[0]
+    before_open = scoring.day_score(day, cond, st, local_date="2026-11-28")
+    after_open = scoring.day_score(day, cond, st, local_date="2026-12-04")
+    assert before_open["runs_open_pct"] == 15 and before_open["notes"]
+    assert after_open["runs_open_pct"] == 49 and not after_open["notes"]
+    assert before_open["score"] < after_open["score"]

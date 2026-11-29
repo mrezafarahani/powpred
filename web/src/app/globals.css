@@ -18,17 +18,21 @@
   --hero-ink-2: rgba(255, 255, 255, 0.72);
   --glass: rgba(255, 255, 255, 0.1);
   --glass-border: rgba(255, 255, 255, 0.18);
-  /* score levels: icy gray -> deep powder blue (validated ordinal ramp) */
-  --lv0: #a3b3c4;
-  --lv1: #6aa3d8;
-  --lv2: #3a86d0;
-  --lv3: #1c64b4;
-  --lv4: #0b3d7a;
-  --lv0-ink: #0f1c2b;
+  /* score levels: diverging red (bad) -> gray (OK) -> blue (good).
+     Each arm validated as a one-hue ramp; ink picked for contrast per fill. */
+  --lv0: #c8402d;
+  --lv1: #ef9f86;
+  --lv2: #a7b1bc;
+  --lv3: #6aa3d8;
+  --lv4: #1c5fae;
+  --lv0-ink: #ffffff;
   --lv1-ink: #0f1c2b;
-  --lv2-ink: #ffffff;
-  --lv3-ink: #ffffff;
+  --lv2-ink: #0f1c2b;
+  --lv3-ink: #0f1c2b;
   --lv4-ink: #ffffff;
+  --icy: #a3b3c4;
+  --trend-up: #006c10;
+  --trend-down: #b3261e;
   --radius: 16px;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -50,16 +54,19 @@
     --warn-bg: #2e2510;
     --warn-ink: #f3c867;
     --hero-bg: #060d16;
-    --lv0: #435468;
-    --lv1: #2468b5;
-    --lv2: #3a8be0;
-    --lv3: #6aaef0;
-    --lv4: #b9dafc;
+    --lv0: #b8503f;
+    --lv1: #f2a58f;
+    --lv2: #5b6573;
+    --lv3: #9cc8f5;
+    --lv4: #3a7fcf;
     --lv0-ink: #ffffff;
-    --lv1-ink: #ffffff;
-    --lv2-ink: #0b121b;
+    --lv1-ink: #0b121b;
+    --lv2-ink: #ffffff;
     --lv3-ink: #0b121b;
     --lv4-ink: #0b121b;
+    --icy: #5b6f85;
+    --trend-up: #53c556;
+    --trend-down: #f2b8b5;
   }
 }
 
@@ -156,6 +163,24 @@ a { color: var(--accent); }
 .sday .ic { color: var(--text-2); height: 18px; }
 .sday.k-snow .ic { color: var(--accent); }
 .sday .sc { min-width: 34px; text-align: center; padding: 2px 6px; border-radius: 8px; font-weight: 800; font-size: 0.9rem; }
+.sday .tr { font-size: 0.62rem; font-weight: 800; line-height: 1; height: 8px; }
+.tr.up { color: var(--trend-up); }
+.tr.down { color: var(--trend-down); }
+.trend { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+.trend.up { color: var(--trend-up); }
+.trend.down { color: var(--trend-down); }
+.trend.flat { color: var(--text-2); }
+.rc-terrain { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; font-size: 0.8rem; color: var(--text-2); margin: -4px 0 14px; }
+.rc-terrain .track { max-width: none; height: 6px; }
+.rc-terrain b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* sort & filter */
+.controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 0 0 14px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.controls label { display: flex; flex-direction: column; gap: 4px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.controls select { font: inherit; font-size: 0.9rem; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; min-width: 150px; }
+.controls .count { margin-left: auto; font-size: 0.82rem; color: var(--text-2); }
+.controls .reset { font-size: 0.82rem; }
+.empty { text-align: center; color: var(--text-2); padding: 28px; }
 .sday .ex { font-size: 0.66rem; color: var(--text-2); white-space: nowrap; }
 .sday[data-tip]:hover::after {
   content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
@@ -189,7 +214,7 @@ a { color: var(--accent); }
 .day .date .md { color: var(--text-2); font-size: 0.82rem; }
 .kind { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); }
 .kind.k-snow { background: color-mix(in srgb, var(--lv2) 16%, var(--surface)); color: var(--accent); }
-.kind.k-refreeze { background: color-mix(in srgb, var(--lv0) 30%, var(--surface)); color: var(--text); }
+.kind.k-refreeze { background: color-mix(in srgb, var(--icy) 30%, var(--surface)); color: var(--text); }
 .surface-name { font-weight: 700; }
 .sbar { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 0.78rem; color: var(--text-2); }
 .track { flex: 1; height: 6px; background: var(--bar-track); border-radius: 4px; overflow: hidden; max-width: 160px; }

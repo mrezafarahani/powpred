@@ -90,14 +90,18 @@ include `local_date` and `starts_tomorrow`.
 Base depth each day: previous base + 30% of new snow − 0.3 cm per °C of mean
 ski-hours temperature above 0 − 0.1 cm per mm of rain.
 
-Day score = surface 40% + snowpack (projected base + open terrain) 25% + summit
-wind 15% + cloud cover 10% + comfort temperature 10%. Every day in `/score`
+Day score = surface 35% + runs open 20% + lifts open 10% + projected base
+depth 15% + summit wind 10% + cloud cover 5% + comfort temperature 5%.
+Open terrain uses the latest report. Before a resort's opening date the
+report isn't trusted, so forecast days assume opening-day terrain (15% of
+runs, 25% of lifts) and say so in `notes`. Every day in `/score`
 includes `surface`, `surface_score`, `surface_change`, `adjustments` (the
 reasons, with points), `base_cm`, `high_c`, `overnight_low_c`, the flags
 `snows`, `melts`, `refreezes`, and `score_change` from the day before.
 
 **Caps:** more than 5 mm of rain at mid caps the score at 40; depth under 30 cm
-caps it at 50; summit gusts over 80 km/h cap it at 35. Days before opening or
+caps it at 50; summit gusts over 80 km/h cap it at 35; fewer than 10% of runs
+open caps it at 55 (also applied to the Today score). Days before opening or
 after closing are labelled `Closed`.
 
 **Labels:** 85+ Excellent, 70+ Good, 50+ OK (skiable), 30+ Poor, below 30 Not recommended.

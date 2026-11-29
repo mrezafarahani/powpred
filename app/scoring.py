@@ -44,13 +44,6 @@ def _band(day: dict, *names: str) -> dict:
     return {}
 
 
-def _terrain_pct(cond: dict) -> float | None:
-    runs, lifts = cond.get("runs_open_pct"), cond.get("lifts_open_pct")
-    if runs is not None and lifts is not None:
-        return 0.6 * runs + 0.4 * lifts
-    return runs if runs is not None else lifts
-
-
 def is_closed(cond: dict, day: date) -> bool:
     open_d, close_d = cond.get("season_open_date"), cond.get("season_close_date")
     if open_d and day < date.fromisoformat(open_d[:10]):
@@ -85,9 +78,13 @@ def weather_components(day: dict) -> dict:
     }
 
 
-def apply_caps(score: float, day: dict, base_depth_cm: float | None) -> tuple[float, list[str]]:
+def apply_caps(score: float, day: dict, base_depth_cm: float | None,
+               runs_open_pct: float | None = None) -> tuple[float, list[str]]:
     c = cfg()["caps"]
     reasons = []
+    if runs_open_pct is not None and runs_open_pct < c["limited_terrain_runs_pct"]:
+        score = min(score, c["limited_terrain_cap"])
+        reasons.append(f"Limited terrain: only {runs_open_pct:.0f}% of runs open")
     mid_rain = _band(day, "mid", "base").get("rain_mm")
     gust = _band(day, "summit", "mid").get("wind_gust_max_kmh")
     if mid_rain is not None and mid_rain > c["heavy_rain_mm"]:
@@ -102,7 +99,20 @@ def apply_caps(score: float, day: dict, base_depth_cm: float | None) -> tuple[fl
     return score, reasons
 
 
-def day_score(day: dict, cond: dict, state: dict) -> dict:
+def terrain_for(cond: dict, local_date: str | None) -> tuple[float | None, float | None, str | None]:
+    """(% runs open, % lifts open, note) to use for forecast days. Before the
+    resort's opening date the reported terrain isn't reliable, so typical
+    opening-day terrain is assumed."""
+    open_d = cond.get("season_open_date")
+    if open_d and local_date and open_d[:10] > local_date:
+        dc = cfg()["day"]
+        return (float(dc["opening_runs_pct"]), float(dc["opening_lifts_pct"]),
+                f"Not open yet (opens {open_d[:10]}): assumes opening-day terrain, "
+                f"{dc['opening_runs_pct']}% of runs and {dc['opening_lifts_pct']}% of lifts")
+    return cond.get("runs_open_pct"), cond.get("lifts_open_pct"), None
+
+
+def day_score(day: dict, cond: dict, state: dict, local_date: str | None = None) -> dict:
     """Score one day. `state` is that day's step of the snow model
     (app/snowmodel.py): carried surface score, projected base, and why it changed."""
     d = date.fromisoformat(day["date"])
@@ -111,19 +121,22 @@ def day_score(day: dict, cond: dict, state: dict) -> dict:
         "new_snow_cm", "rain_mm", "high_c", "overnight_low_c", "snows", "melts", "refreezes")}
     if is_closed(cond, d):
         return {"date": day["date"], "score": None, "label": "Closed", **snow_info,
-                "components": {}, "caps": []}
+                "components": {}, "caps": [], "notes": []}
 
     base = state.get("base_cm")
-    depth_s = curve(base, "base_depth_cm")
-    terrain = _terrain_pct(cond)
-    snowpack = weighted({"d": depth_s, "t": terrain}, {"d": 0.5, "t": 0.5})
-
-    comps = {"surface": state.get("surface_score"), "snowpack": snowpack, **weather_components(day)}
+    runs, lifts, note = terrain_for(cond, local_date)
+    comps = {
+        "surface": state.get("surface_score"),
+        "runs_open": runs,
+        "lifts_open": lifts,
+        "base_depth": curve(base, "base_depth_cm"),
+        **weather_components(day),
+    }
     raw = weighted(comps, cfg()["day"]["weights"])
     if raw is None:
         return {"date": day["date"], "score": None, "label": "No data", **snow_info,
-                "components": comps, "caps": []}
-    score, caps = apply_caps(raw, day, base)
+                "components": comps, "caps": [], "notes": []}
+    score, caps = apply_caps(raw, day, base, runs)
     score = round(score)
     return {
         "date": day["date"],
@@ -131,8 +144,11 @@ def day_score(day: dict, cond: dict, state: dict) -> dict:
         "label": label(score),
         "skiable": score >= 50,
         **snow_info,
+        "runs_open_pct": runs,
+        "lifts_open_pct": lifts,
         "components": {k: round(v) for k, v in comps.items() if v is not None and k in cfg()["day"]["weights"]},
         "caps": caps,
+        "notes": [note] if note else [],
     }
 
 
@@ -168,7 +184,7 @@ def today_score(cond: dict, today: dict | None, today_state: dict | None, recent
         return {"score": None, "label": "No data", "components": comps, "notes": notes, "caps": []}
     caps = []
     if today:
-        raw, caps = apply_caps(raw, today, cond.get("scoring_depth_cm"))
+        raw, caps = apply_caps(raw, today, cond.get("scoring_depth_cm"), cond.get("runs_open_pct"))
     score = round(raw)
     return {
         "score": score,
@@ -181,12 +197,13 @@ def today_score(cond: dict, today: dict | None, today_state: dict | None, recent
     }
 
 
-def forecast_scores(cond: dict, days: list[dict], states: list[dict]) -> list[dict]:
+def forecast_scores(cond: dict, days: list[dict], states: list[dict],
+                    local_date: str | None = None) -> list[dict]:
     """Score each day from its snow-model state, and record the change from
     the day before."""
     out, prev = [], None
     for day, st in zip(days, states):
-        ds = day_score(day, cond, st)
+        ds = day_score(day, cond, st, local_date)
         ds["score_change"] = (ds["score"] - prev) if ds["score"] is not None and prev is not None else None
         prev = ds["score"] if ds["score"] is not None else prev
         out.append(ds)

@@ -24,6 +24,10 @@ export type CompareDay = SnowDay & {
   label: Label;
   score_change: number | null;
   new_snow_cm: number | null;
+  runs_open_pct?: number | null;
+  lifts_open_pct?: number | null;
+  caps?: string[];
+  notes?: string[];
 };
 export type Week = {
   score: number | null;
@@ -45,6 +49,9 @@ export type CompareRow = {
   today: { score: number | null; label: Label; surface?: string | null };
   week: Week;
   base_cm: number | null;
+  runs_open_pct?: number | null;
+  lifts_open_pct?: number | null;
+  season_open_date?: string | null;
   days: CompareDay[];
   confidence: number;
 };
@@ -121,6 +128,9 @@ export type DayScore = SnowDay & {
   adjustments: Adjustment[];
   components: Record<string, number | null>;
   caps: string[];
+  notes?: string[];
+  runs_open_pct?: number | null;
+  lifts_open_pct?: number | null;
 };
 export type Score = {
   local_date: string;

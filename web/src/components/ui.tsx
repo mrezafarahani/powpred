@@ -44,6 +44,7 @@ export function Legend() {
       <span className="k"><Ice size={14} /> refrozen</span>
       <span className="k"><Drop size={14} /> rain</span>
       <span className="k"><Cloud size={14} /> no change</span>
+      <span className="k"><span className="tr up">▲</span>/<span className="tr down">▼</span> vs day before</span>
     </div>
   );
 }

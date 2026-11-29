@@ -13,11 +13,17 @@ today:
 
 day:
   weights:
-    surface: 0.40       # carried snow surface score from the day-by-day model
-    snowpack: 0.25      # projected base depth + open terrain
-    wind: 0.15
-    visibility: 0.10
-    temperature: 0.10   # comfort only; melt/refreeze effects are in `surface`
+    surface: 0.35       # carried snow surface score from the day-by-day model
+    runs_open: 0.20     # % of runs open (resort report)
+    lifts_open: 0.10    # % of lifts open
+    base_depth: 0.15    # projected base depth that day
+    wind: 0.10
+    visibility: 0.05
+    temperature: 0.05   # comfort only; melt/refreeze effects are in `surface`
+  # Before a resort's opening date its reported terrain isn't reliable;
+  # forecast days assume typical opening-day terrain instead.
+  opening_runs_pct: 15
+  opening_lifts_pct: 25
 
 curves:
   base_depth_cm: [[20, 0], [150, 100]]
@@ -66,6 +72,8 @@ caps:
   thin_base_cap: 50
   high_wind_gust_kmh: 80      # summit gust > this -> score capped
   high_wind_cap: 35
+  limited_terrain_runs_pct: 10  # runs open < this -> score capped
+  limited_terrain_cap: 55
 
 labels:                       # lower bound -> label
   - [85, Excellent]
