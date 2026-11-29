@@ -59,6 +59,7 @@ export type Conditions = {
   sources: string[];
   confidence: number;
   warnings: string[];
+  source_errors?: Record<string, string>;
 };
 
 export type BandDay = {
@@ -78,7 +79,7 @@ export type ForecastDay = {
   bands: Partial<Record<"base" | "mid" | "summit", BandDay>>;
   nws_new_snow_cm?: number | null;
 };
-export type Forecast = { days: ForecastDay[]; recent: ForecastDay[] };
+export type Forecast = { days: ForecastDay[]; recent: ForecastDay[]; source_errors?: Record<string, string> };
 
 export type DayScore = {
   date: string;
@@ -119,16 +120,18 @@ async function get<T>(path: string): Promise<T> {
 // Conditions change a few times a day and the API caches upstream data for
 // 30-60 minutes, so a 15-minute UI cache keeps pages fast without going stale.
 const LIFE = { stale: 300, revalidate: 900, expire: 3600 };
+// When an upstream source failed, keep the result only briefly so it is retried.
+const DEGRADED_LIFE = { stale: 60, revalidate: 120, expire: 600 };
 
 export async function getCompare(): Promise<Compare> {
   "use cache";
-  cacheLife(LIFE);
-  return get<Compare>("/compare?units=metric");
+  const data = await get<Compare>("/compare?units=metric");
+  cacheLife(data.resorts.some((r) => r.days.length === 0) ? DEGRADED_LIFE : LIFE);
+  return data;
 }
 
 export async function getResortDetail(id: string) {
   "use cache";
-  cacheLife(LIFE);
   const q = "units=metric";
   const enc = encodeURIComponent(id);
   const [score, conditions, forecast] = await Promise.all([
@@ -136,5 +139,10 @@ export async function getResortDetail(id: string) {
     get<{ resort: Resort; conditions: Conditions }>(`/resorts/${enc}/conditions?${q}`),
     get<{ resort: Resort; forecast: Forecast }>(`/resorts/${enc}/forecast?${q}`),
   ]);
+  const degraded =
+    Object.keys(conditions.conditions.source_errors ?? {}).length > 0 ||
+    Object.keys(forecast.forecast.source_errors ?? {}).length > 0 ||
+    forecast.forecast.days.length === 0;
+  cacheLife(degraded ? DEGRADED_LIFE : LIFE);
   return { resort: score.resort, score, conditions: conditions.conditions, forecast: forecast.forecast };
 }

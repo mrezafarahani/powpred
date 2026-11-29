@@ -146,3 +146,39 @@ def test_units_conversion():
     imp = convert(data, "imperial")
     assert "base_depth_cm" not in imp and imp["name"] == "x"
     assert convert(data, "metric") == data
+
+
+# --- caching and Open-Meteo batching ---
+
+def test_cached_uses_short_ttl_for_failed_results():
+    import asyncio
+    from app import http
+
+    calls = {"n": 0}
+
+    async def fn():
+        calls["n"] += 1
+        return {"source_errors": {"x": "boom"}}
+
+    async def run():
+        await http.cached("t:err", 3600, fn, lambda v: 0 if v["source_errors"] else 3600)
+        await http.cached("t:err", 3600, fn, lambda v: 0 if v["source_errors"] else 3600)
+
+    asyncio.run(run())
+    assert calls["n"] == 2  # failed result was not kept
+
+
+def test_openmeteo_parse_multi_location():
+    from app.sources import openmeteo
+
+    def loc(elev, t):
+        hourly = {"time": ["2026-12-01T00:00"]}
+        for m in openmeteo.MODELS:
+            for v in openmeteo.HOURLY:
+                hourly[f"{v}_{m}"] = [t]
+        return {"elevation": elev, "hourly": hourly}
+
+    data = [loc(2000, 1.0), loc(2500, -2.0), loc(3000, -6.0)]
+    out = {b: openmeteo.parse(d) for b, d in zip(["base", "mid", "summit"], data)}
+    assert out["summit"]["elevation_m"] == 3000
+    assert out["mid"]["models"]["gfs_seamless"]["temperature_2m"] == [-2.0]

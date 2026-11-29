@@ -17,6 +17,11 @@ log = logging.getLogger(__name__)
 CONDITIONS_TTL = 30 * 60
 FORECAST_TTL = 60 * 60
 SNOTEL_TTL = 6 * 60 * 60
+ERROR_TTL = 2 * 60  # results built while a source failed are retried soon
+
+
+def _ttl(normal: int):
+    return lambda v: ERROR_TTL if v.get("source_errors") else normal
 
 
 async def _safe(name: str, coro, errors: dict):
@@ -61,7 +66,7 @@ async def conditions(resort_id: str) -> dict:
             store.save(resort_id, merged)
         return merged
 
-    return await cached(f"conditions:{resort_id}", CONDITIONS_TTL, fetch_all)
+    return await cached(f"conditions:{resort_id}", CONDITIONS_TTL, fetch_all, _ttl(CONDITIONS_TTL))
 
 
 async def forecast(resort_id: str) -> dict:
@@ -70,21 +75,19 @@ async def forecast(resort_id: str) -> dict:
     errors: dict[str, str] = {}
 
     async def fetch_all():
-        bands = list(r["elevation_m"].items())
-        tasks = [_safe(f"open-meteo:{b}", openmeteo.fetch(r["lat"], r["lon"], elev, r["timezone"]), errors)
-                 for b, elev in bands]
+        tasks = [_safe("open-meteo", openmeteo.fetch_bands(r["lat"], r["lon"], r["elevation_m"], r["timezone"]), errors)]
         if r["sources"].get("nws"):
             tasks.append(_safe("nws", nws.fetch(r["lat"], r["lon"], r["timezone"]), errors))
         results = await asyncio.gather(*tasks)
-        om_by_band = {b: res for (b, _), res in zip(bands, results[: len(bands)]) if res}
-        nws_data = results[len(bands)] if len(results) > len(bands) else None
+        om_by_band = results[0] or {}
+        nws_data = results[1] if len(results) > 1 else None
         fc = fc_mod.build(r, om_by_band, nws_data, ski_hours)
         fc["elevation_m"] = r["elevation_m"]
         fc["nws_grid_elevation_m"] = nws_data.get("grid_elevation_m") if nws_data else None
         fc["source_errors"] = errors
         return fc
 
-    return await cached(f"forecast:{resort_id}", FORECAST_TTL, fetch_all)
+    return await cached(f"forecast:{resort_id}", FORECAST_TTL, fetch_all, _ttl(FORECAST_TTL))
 
 
 async def score(resort_id: str) -> dict:
