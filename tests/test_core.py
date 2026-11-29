@@ -372,3 +372,10 @@ def test_not_open_yet_assumes_opening_day_terrain():
     assert before_open["runs_open_pct"] == 15 and before_open["notes"]
     assert after_open["runs_open_pct"] == 49 and not after_open["notes"]
     assert before_open["score"] < after_open["score"]
+
+
+def test_state_names_become_codes():
+    from app import registry
+    assert registry.state_code("California") == "CA"
+    assert registry.state_code("British Columbia") == "BC"
+    assert registry.state_code("WY") == "WY"

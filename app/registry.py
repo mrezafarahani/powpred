@@ -20,6 +20,28 @@ _TTL = 30  # seconds to cache the added-resort list per instance
 _custom_cache: tuple[float, dict] | None = None
 
 
+# Full state/province names -> postal codes, so added resorts match the built-in ones.
+STATE_CODES = {
+    "Alabama": "AL", "Alaska": "AK", "Arizona": "AZ", "Arkansas": "AR", "California": "CA", "Colorado": "CO",
+    "Connecticut": "CT", "Delaware": "DE", "Florida": "FL", "Georgia": "GA", "Hawaii": "HI", "Idaho": "ID",
+    "Illinois": "IL", "Indiana": "IN", "Iowa": "IA", "Kansas": "KS", "Kentucky": "KY", "Louisiana": "LA",
+    "Maine": "ME", "Maryland": "MD", "Massachusetts": "MA", "Michigan": "MI", "Minnesota": "MN",
+    "Mississippi": "MS", "Missouri": "MO", "Montana": "MT", "Nebraska": "NE", "Nevada": "NV",
+    "New Hampshire": "NH", "New Jersey": "NJ", "New Mexico": "NM", "New York": "NY", "North Carolina": "NC",
+    "North Dakota": "ND", "Ohio": "OH", "Oklahoma": "OK", "Oregon": "OR", "Pennsylvania": "PA",
+    "Rhode Island": "RI", "South Carolina": "SC", "South Dakota": "SD", "Tennessee": "TN", "Texas": "TX",
+    "Utah": "UT", "Vermont": "VT", "Virginia": "VA", "Washington": "WA", "West Virginia": "WV",
+    "Wisconsin": "WI", "Wyoming": "WY",
+    "Alberta": "AB", "British Columbia": "BC", "Manitoba": "MB", "New Brunswick": "NB",
+    "Newfoundland and Labrador": "NL", "Nova Scotia": "NS", "Ontario": "ON", "Quebec": "QC",
+    "Saskatchewan": "SK", "Yukon": "YT",
+}
+
+
+def state_code(name: str) -> str:
+    return STATE_CODES.get((name or "").strip(), name)
+
+
 class RegistryError(Exception):
     def __init__(self, status: int, message: str):
         super().__init__(message)
@@ -44,6 +66,7 @@ async def _custom() -> dict[str, dict]:
     for rid, r in data.items():
         r["id"] = rid
         r["custom"] = True
+        r["state"] = state_code(r.get("state", ""))
     _custom_cache = (time.time(), data)
     return data
 
@@ -133,7 +156,7 @@ async def add(path: str) -> dict:
         sources["snotel"] = snotel
     resort = {
         "name": meta["name"],
-        "state": meta["state"] or entry["region"],
+        "state": state_code(meta["state"] or entry["region"]),
         "timezone": tz,
         "lat": meta["lat"],
         "lon": meta["lon"],
